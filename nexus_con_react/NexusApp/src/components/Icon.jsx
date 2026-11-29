@@ -15,6 +15,7 @@ import homeBlack from '../assets/icons/homeBlack.svg';
 import location_on from '../assets/icons/location_on.svg';
 import lupa from '../assets/icons/lupa.svg';
 import plus from '../assets/icons/plus.svg';
+import arrowLeft from '../assets/icons/arrowLeft.svg';
 import progres from '../assets/icons/progres.svg';
 import Settings from '../assets/icons/Settings.svg';
 import LogoOGR from '../assets/logos/LogoOGR.svg';
@@ -25,7 +26,7 @@ const iconsMap = {
   close: close,   crosshair: crosshair,   dotsH: dotsH,   dotsMain: dotsMain,
   edit: edit,   eye: eye,   filtros: filtros,   home: home,    homeBlack: homeBlack,
   location_on: location_on,   lupa: lupa,   plus: plus,   progres: progres,
-  Settings: Settings,   LogoOGR: LogoOGR,   LogoRemakeA: LogoRemakeA,  arrow: arrow,
+  Settings: Settings,   LogoOGR: LogoOGR,   LogoRemakeA: LogoRemakeA,  arrow: arrow, arrowLeft: arrowLeft,
 };
 
 export default function Icon({ name, size = 24, alt = 'icon', className = '' }) {

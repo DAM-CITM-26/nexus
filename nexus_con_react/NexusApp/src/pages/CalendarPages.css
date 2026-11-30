@@ -1,0 +1,321 @@
+/* src/pages/CalendarPage.css */
+
+/* src/Estilos.css */
+:root {
+  /* Paleta principal */
+  --color-bg-app: #fafafa;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f2f2f7;
+
+  /* Acentos melocotón / crema */
+  --color-peach-soft: #fcf6ea;
+  --color-peach-light: #fde6c4;
+  --color-peach-main: #fbd39d;
+  --color-peach-dark: #d99b4e;
+
+  /* Textos y bordes */
+  --color-text-primary: #222222;
+  --color-text-secondary: #666666;
+  --color-text-muted: #999999;
+  --color-border-subtle: #e5e5ea;
+
+  /* Radios y espaciados */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Geometría del calendario */
+  --calendar-hour-height: 48px;
+}
+/*Header siempre esté en una capa superior al scroll */
+.calendar-page .header-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background-color: var(--color-bg-app);
+}
+
+.calendar-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: var(--color-bg-app);
+  padding-top: 68px;    /* <-- Empuja el contenido justo debajo del Header */
+  padding-bottom: 85px; /* Espacio para el BottomNav */
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* =========================================================
+   1. MOLÉCULA: CalendarViewTabs (Mensual / Semanal / Diario)
+   ========================================================= */
+.calendar-view-tabs {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background-color: var(--color-peach-soft);
+  margin: 8px 16px 0 16px;
+  border-radius: var(--radius-md);
+  padding: 4px;
+}
+
+.view-tab-btn {
+  flex: 1;
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 10px 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.view-tab-btn.active {
+  color: var(--color-peach-dark);
+}
+
+.view-tab-btn.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 25%;
+  right: 25%;
+  height: 3px;
+  background-color: var(--color-peach-main);
+  border-radius: var(--radius-pill);
+}
+
+/* =========================================================
+   2. MOLÉCULA: WeekNavigatorStrip & ÁTOMO: DayPill
+   ========================================================= */
+.week-navigator-wrapper {
+  background-color: var(--color-surface-muted);
+  margin: 12px 16px;
+  padding: 10px 12px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.week-month-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.week-month-header button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 50%;
+}
+
+.current-month-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  color: var(--color-text-primary);
+}
+
+.week-strip-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+/* Átomo DayPill */
+.day-pill {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 2px;
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: #dcdce0;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.12s ease;
+}
+
+.day-pill:active {
+  transform: scale(0.95);
+}
+
+.day-pill-label {
+  font-size: 0.72rem;
+  font-style: italic;
+  color: var(--color-text-secondary);
+}
+
+.day-pill-number {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* Día seleccionado (como el "mie 7" de tu diseño) */
+.day-pill.is-selected {
+  background-color: var(--color-peach-main);
+}
+
+.day-pill.is-selected .day-pill-label {
+  color: var(--color-text-primary);
+}
+
+.day-pill-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-peach-dark);
+}
+
+/* =========================================================
+   3. MOLÉCULA: ScheduleTimeGrid & ÁTOMO: EventBlock
+   ========================================================= */
+.schedule-scroll-area {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  margin: 4px 12px 0 12px;
+  padding-bottom: 20px;
+  scrollbar-width: none;
+}
+
+.schedule-scroll-area::-webkit-scrollbar {
+  display: none;
+}
+
+.hours-background {
+  display: flex;
+  flex-direction: column;
+}
+
+.hour-row {
+  display: flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+}
+
+.hour-label-left,
+.hour-label-right {
+  width: 22px;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  transform: translateY(-6px); /* Alinea el número con la línea superior */
+  user-select: none;
+}
+
+.hour-line {
+  flex: 1;
+  height: 1px;
+  background-color: var(--color-border-subtle);
+}
+
+/* Contenedor de columnas superpuestas sobre las líneas de hora */
+.days-columns-overlay {
+  position: absolute;
+  top: 0;
+  left: 24px;  /* Deja libre el ancho de .hour-label-left */
+  right: 24px; /* Deja libre el ancho de .hour-label-right */
+  bottom: 0;
+  display: flex;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.day-events-column {
+  position: relative;
+  flex: 1;
+  height: 100%;
+}
+
+/* Átomo EventBlock */
+.calendar-event-block {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background-color: #d6d6d8;
+  border-radius: var(--radius-sm);
+  padding: 6px 4px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.calendar-event-block:active {
+  transform: scale(0.97);
+}
+
+/* Bloque destacado del día activo (color melocotón) */
+.calendar-event-block.is-highlighted {
+  background-color: var(--color-peach-main);
+}
+
+.event-block-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  text-align: center;
+  line-height: 1.15;
+  word-break: break-word;
+}
+
+/* Ajuste compacto para que el StatusBadge quepa dentro de columnas estrechas */
+.calendar-event-block .badge {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+}
+
+/* =========================================================
+   4. VISTA MENSUAL (Cuadrícula de 7 columnas)
+   ========================================================= */
+.month-grid-container {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  padding: 12px 16px;
+  overflow-y: auto;
+}
+
+.month-cell {
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.month-cell.is-selected {
+  background-color: var(--color-peach-main);
+  border-color: var(--color-peach-dark);
+}

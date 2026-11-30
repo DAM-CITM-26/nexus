@@ -1,0 +1,28 @@
+/* src/index.css */
+:root {
+  /* Colores de la Marca */
+
+  --color-fondo-claro: #ffffff;
+  --color-primario-claro: #fff8e7;
+  --color-secundario-claro: #ffd3a1;
+  --color-texto-claro: #000000;
+
+  --color-fondo-oscuro: #2a2a2a;
+  --color-primario-oscuro: #343b46;
+  --color-texto-oscuro: #ffffff;
+ 
+  /* Colores de Estado */
+  --color-status-hecho: #38c32e;
+  --color-status-pendiente: #ff9800;
+  --color-status-proceso: #2196f3;
+
+  /* Colores de Prioridad */
+  --color-priority-importante: #e53935;
+  --color-priority-no-urgente: #ffb300;
+  --color-priority-descartable: #9e9e9e;
+
+  /* Radio de bordes y sombras de Figma */
+  --radius-card: 16px;
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+

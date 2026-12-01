@@ -1,7 +1,7 @@
 // src/App.jsx
 import { useState, useEffect } from 'react';
 import {
-  BrowserRouter,
+  HashRouter,
   Routes,
   Route,
   Navigate,
@@ -12,6 +12,8 @@ import HomePage from './pages/HomePage';
 import NewTaskPage from './pages/NewTaskPage';
 import EditTaskPage from './pages/EditTaskPage';
 import CalendarPage from './pages/CalendarPage';
+import NoEncontrada from './pages/noPageFound'; // <-- 1. IMPORTAR PÁGINA 404
+import { pedirTarea } from './utils/tasksAPI';// <-- 1. IMPORTAR pedirTarea
 import './App.css';
 import './Estilos.css';
 
@@ -32,14 +34,15 @@ const INITIAL_TASKS = [
   },
 ];
 
-// Wrapper para leer el :id de la URL y pasar la tarea exacta a EditTaskPage
+// Wrapper que consulta la tarea por ID y pasa el error si no existe
 function EditTaskRouteWrapper({ tasks, onNavigate, onUpdateTask }) {
   const { id } = useParams();
-  const taskToEdit = tasks.find((t) => t.id === id) || null;
+  const { tarea, error } = pedirTarea(tasks, id);
 
   return (
     <EditTaskPage
-      task={taskToEdit}
+      task={tarea}
+      error={error}
       onNavigate={onNavigate}
       onUpdateTask={onUpdateTask}
     />
@@ -170,6 +173,12 @@ function AppContent() {
 
         {/* Pantalla de progreso */}
         <Route path="/progress" element={<div>Pantalla de Progreso</div>} />
+
+        {/* <-- 2. RUTA COMODÍN 404 (siempre la última dentro de <Routes>) --> */}
+        <Route
+          path="*"
+          element={<NoEncontrada onNavigate={handleNavigate} />}
+        />
       </Routes>
     </main>
   );
@@ -177,8 +186,9 @@ function AppContent() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    /* <-- 3. CAMBIADO A HashRouter EN LUGAR DE BrowserRouter --> */
+    <HashRouter>
       <AppContent />
-    </BrowserRouter>
+    </HashRouter>
   );
 }

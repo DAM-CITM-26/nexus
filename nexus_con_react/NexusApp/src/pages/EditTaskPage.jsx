@@ -8,8 +8,8 @@ import PriorityBadge from '../components/PriorityBadge';
 import ToggleSwitch from '../components/ToggleSwitch';
 import ReminderPanel from '../components/ReminderPanel';
 import WheelColumn from '../components/WheelColumn';
-//import './NewTaskPage.css';
-
+import NoEncontrada from './noPageFound';
+import { pedirTarea } from '../utils/tasksAPI';
 
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -25,10 +25,9 @@ function buildIsoDate(year, monthName, day) {
   const monthIndex = MONTHS.indexOf(monthName) + 1;
   const mm = String(monthIndex > 0 ? monthIndex : 1).padStart(2, '0');
   const dd = String(day).padStart(2, '0');
-  return `${year}-${mm}-${dd}`; // Devuelve "2026-11-13"
+  return `${year}-${mm}-${dd}`;
 }
 
-// Extrae hora, minutos y AM/PM desde cadenas como "8:00 PM"
 function parseDeadline(timeStr = '11:30 AM') {
   const match = timeStr.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
   if (!match) return { hour: '11', minute: '30', period: 'AM' };
@@ -39,17 +38,15 @@ function parseDeadline(timeStr = '11:30 AM') {
   };
 }
 
-export default function EditTaskPage({ task, onNavigate, onUpdateTask }) {
-  // Si se entra sin tarea seleccionada, volvemos a inicio
-  if (!task) {
-    onNavigate('home');
-    return null;
+export default function EditTaskPage({ task, error, onNavigate, onUpdateTask }) {
+  // Si el ID de la URL no existeix, mostrem la pàgina 404
+  if (error === NO_EXISTE || !task) {
+    return <NoEncontrada onNavigate={onNavigate} />;
   }
 
   const parsedTime = parseDeadline(task.deadline);
   const initialDate = task.date || { day: '13', month: 'Noviembre', year: '2026' };
 
-  // Estados precargados con la información de la tarea
   const [title, setTitle] = useState(task.title || '');
   const [description, setDescription] = useState(
     task.description === 'Sin descripción' ? '' : task.description || ''
@@ -98,7 +95,7 @@ export default function EditTaskPage({ task, onNavigate, onUpdateTask }) {
 
     const formattedTime = `${hour}:${minute} ${period}`;
     const updatedTask = {
-      ...task, // Conserva el mismo ID original
+      ...task,
       title: title.trim(),
       description: description.trim() || 'Sin descripción',
       location: location.trim() || 'Sin ubicación',

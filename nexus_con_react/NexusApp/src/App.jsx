@@ -1,10 +1,19 @@
 // src/App.jsx
 import { useState, useEffect } from 'react';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+  useParams,
+} from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import NewTaskPage from './pages/NewTaskPage';
 import EditTaskPage from './pages/EditTaskPage';
+import CalendarPage from './pages/CalendarPage';
 import './App.css';
-import './Estilos.css'
+import './Estilos.css';
 
 const INITIAL_TASKS = [
   {
@@ -15,6 +24,7 @@ const INITIAL_TASKS = [
     deadline: '8:00 PM',
     eventTime: '13 Noviembre 2026 · 8:00 PM',
     date: { day: '13', month: 'Noviembre', year: '2026' },
+    isoDate: '2026-11-13',
     description: 'Revisión de avances del diseño de la interfaz.',
     location: 'Oficina Central',
     hasNotification: true,
@@ -22,9 +32,23 @@ const INITIAL_TASKS = [
   },
 ];
 
-export default function App() {
-  const [currentPage, setCurrentPage] = useState('home');
-  const [editingTask, setEditingTask] = useState(null);
+// Wrapper para leer el :id de la URL y pasar la tarea exacta a EditTaskPage
+function EditTaskRouteWrapper({ tasks, onNavigate, onUpdateTask }) {
+  const { id } = useParams();
+  const taskToEdit = tasks.find((t) => t.id === id) || null;
+
+  return (
+    <EditTaskPage
+      task={taskToEdit}
+      onNavigate={onNavigate}
+      onUpdateTask={onUpdateTask}
+    />
+  );
+}
+
+// Contenido principal con acceso a useNavigate()
+function AppContent() {
+  const navigate = useNavigate();
 
   const [tasks, setTasks] = useState(() => {
     const saved = localStorage.getItem('nexus_tasks');
@@ -35,6 +59,14 @@ export default function App() {
     localStorage.setItem('nexus_tasks', JSON.stringify(tasks));
   }, [tasks]);
 
+  // Adaptador para mantener compatible tu prop onNavigate('home' | 'create' | 'calendar' | 'progress')
+  const handleNavigate = (page) => {
+    if (page === 'home') navigate('/');
+    else if (page === 'create') navigate('/create');
+    else if (page === 'calendar') navigate('/calendar');
+    else if (page === 'progress') navigate('/progress');
+  };
+
   // Crear nueva tarea
   const handleAddTask = (newTask) => {
     setTasks((prev) => [newTask, ...prev]);
@@ -42,8 +74,7 @@ export default function App() {
 
   // Abrir pantalla de edición con una tarea específica
   const handleStartEdit = (task) => {
-    setEditingTask(task);
-    setCurrentPage('edit');
+    navigate(`/edit/${task.id}`);
   };
 
   // Guardar los cambios editados de una tarea existente
@@ -51,7 +82,6 @@ export default function App() {
     setTasks((prev) =>
       prev.map((t) => (t.id === updatedTask.id ? updatedTask : t))
     );
-    setEditingTask(null);
   };
 
   // Alternar estado rápidamente al pulsar StatusBadge
@@ -78,36 +108,77 @@ export default function App() {
     );
   };
 
+  const todayIso = new Date().toISOString().split('T')[0];
 
   return (
     <main className="app-root">
-      {currentPage === 'home' && (
-        <HomePage
-          tasks={tasks}
-          onNavigate={setCurrentPage}
-          onEditTask={handleStartEdit}
-          onCycleStatus={handleCycleStatus}
-          onCyclePriority={handleCyclePriority}
+      <Routes>
+        {/* Pantalla principal */}
+        <Route
+          path="/"
+          element={
+            <HomePage
+              tasks={tasks}
+              onNavigate={handleNavigate}
+              onEditTask={handleStartEdit}
+              onCycleStatus={handleCycleStatus}
+              onCyclePriority={handleCyclePriority}
+            />
+          }
         />
-      )}
 
-      {currentPage === 'create' && (
-        <NewTaskPage
-          onNavigate={setCurrentPage}
-          onAddTask={handleAddTask}
+        {/* Crear nueva tarea */}
+        <Route
+          path="/create"
+          element={
+            <NewTaskPage
+              onNavigate={handleNavigate}
+              onAddTask={handleAddTask}
+            />
+          }
         />
-      )}
 
-      {currentPage === 'edit' && (
-        <EditTaskPage
-          task={editingTask}
-          onNavigate={setCurrentPage}
-          onUpdateTask={handleUpdateTask}
+        {/* Editar tarea existente */}
+        <Route
+          path="/edit/:id"
+          element={
+            <EditTaskRouteWrapper
+              tasks={tasks}
+              onNavigate={handleNavigate}
+              onUpdateTask={handleUpdateTask}
+            />
+          }
         />
-      )}
 
-      {currentPage === 'calendar' && <div>Pantalla Calendario Completo</div>}
-      {currentPage === 'progress' && <div>Pantalla de Progreso</div>}
+        {/* Redirección automática al abrir el calendario desde HomePage */}
+        <Route
+          path="/calendar"
+          element={<Navigate to={`/calendar/semanal/${todayIso}`} replace />}
+        />
+
+        {/* Calendario completo con vista (mensual/semanal/diario) y fecha */}
+        <Route
+          path="/calendar/:view/:date"
+          element={
+            <CalendarPage
+              tasks={tasks}
+              onCycleStatus={handleCycleStatus}
+              onCyclePriority={handleCyclePriority}
+            />
+          }
+        />
+
+        {/* Pantalla de progreso */}
+        <Route path="/progress" element={<div>Pantalla de Progreso</div>} />
+      </Routes>
     </main>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
   );
 }

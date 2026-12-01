@@ -20,6 +20,13 @@ const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 1));
 const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
 const PERIODS = ['AM', 'PM'];
 
+function buildIsoDate(year, monthName, day) {
+  const monthIndex = MONTHS.indexOf(monthName) + 1;
+  const mm = String(monthIndex > 0 ? monthIndex : 1).padStart(2, '0');
+  const dd = String(day).padStart(2, '0');
+  return `${year}-${mm}-${dd}`; // Devuelve "2026-11-13"
+}
+
 export default function NewTaskPage({ onNavigate, onAddTask }) {
   // Estados de los campos de texto
   const [title, setTitle] = useState('');
@@ -77,6 +84,7 @@ export default function NewTaskPage({ onNavigate, onAddTask }) {
       deadline: formattedTime,
       eventTime: `${day} ${month} ${year} · ${formattedTime}`,
       date: { day, month, year },
+      isoDate: buildIsoDate(year, month, day),
       hasNotification,
       reminderConfig: hasNotification ? { reminderTime, repeat } : null,
     };

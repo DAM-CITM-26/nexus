@@ -10,6 +10,7 @@ import ReminderPanel from '../components/ReminderPanel';
 import WheelColumn from '../components/WheelColumn';
 //import './NewTaskPage.css';
 
+
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
@@ -19,6 +20,13 @@ const YEARS = ['2024', '2025', '2026', '2027', '2028', '2029', '2030'];
 const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 1));
 const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
 const PERIODS = ['AM', 'PM'];
+
+function buildIsoDate(year, monthName, day) {
+  const monthIndex = MONTHS.indexOf(monthName) + 1;
+  const mm = String(monthIndex > 0 ? monthIndex : 1).padStart(2, '0');
+  const dd = String(day).padStart(2, '0');
+  return `${year}-${mm}-${dd}`; // Devuelve "2026-11-13"
+}
 
 // Extrae hora, minutos y AM/PM desde cadenas como "8:00 PM"
 function parseDeadline(timeStr = '11:30 AM') {
@@ -99,6 +107,7 @@ export default function EditTaskPage({ task, onNavigate, onUpdateTask }) {
       deadline: formattedTime,
       eventTime: `${day} ${month} ${year} · ${formattedTime}`,
       date: { day, month, year },
+      isoDate: buildIsoDate(year, month, day),
       hasNotification,
       reminderConfig: hasNotification ? { reminderTime, repeat } : null,
     };

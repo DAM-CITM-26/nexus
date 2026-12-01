@@ -46,7 +46,10 @@ export default function HomePage({
       <Header />
 
       <main className="home-content">
-        <CalendarWidget onOpenCalendar={() => onNavigate('calendar')} />
+        <CalendarWidget
+  tasks={tasks}
+  onOpenCalendar={() => onNavigate('calendar')}
+/>
 
         <section className="due-today-section">
           <h2 className="section-title">Para hoy: {CurrentDate()}</h2>

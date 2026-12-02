@@ -530,6 +530,12 @@ width: 70%;
   align-items: center;
   gap: 2vw;
 }
+button.overlay-row-conf{
+  /*max-width: min-content;*/
+  justify-content: flex-end;
+  background-color: #00000000;
+  border: none;
+}
 .overlay-header {
   display: flex;
   justify-content: space-between;

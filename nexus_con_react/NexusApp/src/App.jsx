@@ -21,7 +21,7 @@ const INITIAL_TASKS = [
     title: 'Reunión de Diseño',
     status: 'pendiente',
     priority: 'importante',
-    deadline: '8:00 PM',
+    deadline: '8:00',
     eventTime: '13 Noviembre 2026 · 8:00 PM',
     date: { day: '13', month: 'Noviembre', year: '2026' },
     isoDate: '2026-11-13',

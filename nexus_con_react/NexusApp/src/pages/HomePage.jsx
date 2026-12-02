@@ -41,6 +41,18 @@ export default function HomePage({
     return currentMonthName;
   };
 
+const deadlineToMinutes = (deadline) => { 
+  //enviamos deadline en formato "8:00 PM", es un string
+  const [time, period] = deadline.split(' ');   //separar hora y AM/PM
+  let [hours, minutes] = time.split(':').map(Number);
+  if (period.toLowerCase() === 'pm' && hours !== 12) {
+    hours += 12;
+  } else if (period.toLowerCase() === 'am' && hours === 12) {
+    hours = 0;
+  }
+  console.log(/*period,*/ hours/*, minutes*/);
+  return hours.toString(); //retorna 19(7 am)
+};
   return (
     <div className="home-page-container">
       <Header />
@@ -51,14 +63,16 @@ export default function HomePage({
         <section className="due-today-section">
           <h2 className="section-title">Para hoy: {CurrentDate()}</h2>
           <hr className="divider" />
-          <p>{CurrentDay()}</p>
           <div className="task-list-scroll">
             {tasks
               .filter((task) => task.date.day === CurrentDay() 
               && task.date.month.toLowerCase() === CurrentMonth().toLowerCase()
               && task.date.year === new Date().getFullYear().toString()
             )   
-              .sort((a, b) => a.deadline - b.deadline)
+            .sort((a, b) => {
+              return deadlineToMinutes(a.deadline) > deadlineToMinutes(b.deadline) ? 1 : -1;
+            }
+          )
               .map((task) => (
                 <TaskCard
                   key={task.id}

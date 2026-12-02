@@ -9,7 +9,7 @@ import ToggleSwitch from '../components/ToggleSwitch';
 import ReminderPanel from '../components/ReminderPanel';
 import WheelColumn from '../components/WheelColumn';
 import NoEncontrada from './noPageFound';
-import { pedirTarea } from '../utils/tasksAPI';
+import { NO_EXISTE } from '../utils/tasksAPI';
 
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',

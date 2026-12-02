@@ -50,9 +50,10 @@ const deadlineToMinutes = (deadline) => {
   } else if (period.toLowerCase() === 'am' && hours === 12) {
     hours = 0;
   }
-  console.log(/*period,*/ hours/*, minutes*/);
-  return hours.toString(); //retorna 19(7 am)
+  console.log(/*period,*/ hours+minutes/100);
+  return hours.toString(); //retorna 19 (7 pm)
 };
+
   return (
     <div className="home-page-container">
       <Header />

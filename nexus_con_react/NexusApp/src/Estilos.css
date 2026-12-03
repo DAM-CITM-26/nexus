@@ -1,3 +1,15 @@
+/*FONTS---------------------------------------------------------------------------------------------*/
+h2, h3{
+  font-family: "Caudex", serif;
+  font-weight: 700;
+  font-style: normal;
+}
+
+p, span, .day-circle, button{
+  font-family: "Finlandica Text", sans-serif;
+}
+
+
 /*HEADER --------------------------------------------------------------------------------------------*/
 .header-container{
   width: 100%;
@@ -51,7 +63,7 @@ width: 70%;
   border: 1px solid #e0e0e0;
   border-radius: 10px;
   padding: 12px 14px;
-  font-family: inherit;
+  /*font-family: inherit;*/
   color: #333;
   background-color: var(--color-fondo-claro);
   outline: none;
@@ -120,7 +132,6 @@ width: 70%;
 
 .section-title {
   font-size: 1.8rem;
-  font-family: serif; /* Ajusta según la fuente de tu Figma */
   margin: 0;
   text-align: center;
 }

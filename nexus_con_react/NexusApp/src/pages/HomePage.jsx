@@ -8,7 +8,11 @@ import BottomNav from '../components/BottomNav';
 //import './HomePage.css';
 
 export default function HomePage({
-  tasks,
+  tasks = [],
+  festivos = [],
+  cargandoFestivos = false,
+  errorFestivos = null,
+  onReintentarFestivos,
   onNavigate,
   onEditTask,
   onCycleStatus,

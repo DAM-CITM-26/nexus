@@ -121,6 +121,23 @@ function AppContent() {
   return (
     <main className="app-root">
       <Routes>
+        {/* gestion API tiempo */}
+        <Route
+          path="/"
+          element={
+            <HomePage
+              tasks={tasks}
+              festivos={festivos}
+              cargandoFestivos={cargando}
+              errorFestivos={error}
+              onReintentarFestivos={reintentar}
+              onNavigate={handleNavigate}
+              onEditTask={handleStartEdit}
+              onCycleStatus={handleCycleStatus}
+              onCyclePriority={handleCyclePriority}
+            />
+          }
+        />
         {/* Pantalla principal */}
         <Route
           path="/"

@@ -1,6 +1,6 @@
 // src/pages/HomePage.jsx
 import { useState } from 'react';
-import Header from '../components/Header';
+import Header from '../components/header';
 import CalendarWidget from '../components/CalendarWidget';
 import TaskCard from '../components/TaskCard';
 import TaskOverlay from '../components/TaskOverlay';

@@ -2,7 +2,7 @@ import './CalendarPages.css';
 
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Header from '../components/Header';
+import Header from '../components/header';
 import BottomNav from '../components/BottomNav';
 import TaskOverlay from '../components/TaskOverlay';
 import CalendarViewTabs from '../components/CalendarViewTabs';

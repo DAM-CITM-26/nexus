@@ -1,6 +1,6 @@
 
 import { Link } from 'react-router-dom';
-import Header from '../components/Header';
+import Header from '../components/header';
 import BottomNav from '../components/BottomNav';
 import Icon from '../components/Icon';
 

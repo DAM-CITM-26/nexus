@@ -2,31 +2,38 @@ import './CalendarPages.css';
 
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Header from '../components/header';
+import Header from '../components/Header';
 import BottomNav from '../components/BottomNav';
 import TaskOverlay from '../components/TaskOverlay';
 import CalendarViewTabs from '../components/CalendarViewTabs';
 import WeekNavigatorStrip from '../components/WeekNavigatorStrip';
 import ScheduleTimeGrid from '../components/ScheduleTimeGrid';
 import { getDayHours, getWeekDaysFromDate, getMonthMatrix } from '../utils/calendarApi';
+import { COMUNIDADES_ES } from '../data/api';
 
 export default function CalendarPage({
-  tasks,
+  tasks = [],
+  festivos = [],
+  cargandoFestivos = false,
+  errorFestivos = null,
+  onReintentarFestivos,
+  region = 'ES-CT',
+  onChangeRegion,
   onCycleStatus,
   onCyclePriority,
 }) {
-  // 1. Leemos la vista y la fecha directamente de la URL de React Router
-  const { view = 'semanal', date = '2026-10-07' } = useParams();
+  const { view = 'semanal', date = '2026-12-14' } = useParams();
   const navigate = useNavigate();
 
   const [activeTaskId, setActiveTaskId] = useState(null);
   const activeTask = tasks.find((t) => t.id === activeTaskId) || null;
 
-  // 2. Calculamos días y horas reales desde la API de utilidades
+  // Cálculos de fechas y horas
   const weekDays = getWeekDaysFromDate(date);
-  const hours = getDayHours(7, 20); // Horas de 7:00 a 20:00 (o 0, 23 para día completo)
+  const hours = getDayHours(0, 23); // 24 horas completas
+  const festivoHoy = festivos.find((f) => f.isoDate === date);
 
-  // 3. Navegación mediante React Router
+  // Navegación entre vistas y fechas
   const handleSelectView = (newView) => {
     navigate(`/calendar/${newView}/${date}`);
   };
@@ -42,7 +49,6 @@ export default function CalendarPage({
     navigate(`/calendar/${view}/${nextIso}`);
   };
 
-  // Columnas a mostrar en la rejilla según la ruta activa
   const visibleColumns =
     view === 'diario'
       ? weekDays.filter((d) => d.isoDate === date)
@@ -52,46 +58,91 @@ export default function CalendarPage({
     <div className="calendar-page">
       <Header />
 
-      {/* Molécula 1: Pestañas de vista sincronizadas con la URL */}
+      {/* Barra superior: Selector de Comunidad Autónoma + Estado de la API */}
+      <div className="calendar-controls-bar">
+        <select
+          className="region-select"
+          value={region}
+          onChange={(e) => onChangeRegion?.(e.target.value)}
+        >
+          {COMUNIDADES_ES.map((c) => (
+            <option key={c.code} value={c.code}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+
+        {cargandoFestivos && <span className="status-pill">Cargando festivos...</span>}
+        {errorFestivos && (
+          <button type="button" className="retry-btn" onClick={onReintentarFestivos}>
+            ⚠️ Reintentar
+          </button>
+        )}
+      </div>
+
+      {/* Pestañas: Mensual | Semanal | Diario */}
       <CalendarViewTabs currentView={view} onSelectView={handleSelectView} />
 
-      {/* Molécula 2: Tira navegable de días */}
+      {/* Tira navegable de días de la semana */}
       <WeekNavigatorStrip
         weekDays={weekDays}
         selectedIsoDate={date}
         tasks={tasks}
+        festivos={festivos}
         onSelectDate={handleSelectDate}
         onShiftWeek={handleShiftWeek}
       />
 
-      {/* Molécula 3: Cuadrícula horaria (Semanal o Diario) */}
+      {/* Banner destacado si el día activo es festivo */}
+      {festivoHoy && (
+        <div className="holiday-banner">
+          🎉 Festivo: <strong>{festivoHoy.title}</strong>
+        </div>
+      )}
+
+      {/* VISTA SEMANAL O DIARIA: Cuadrícula horaria con festivos pintados */}
       {(view === 'semanal' || view === 'diario') && (
         <ScheduleTimeGrid
           hours={hours}
           columns={visibleColumns}
           selectedIsoDate={date}
           tasks={tasks}
+          festivos={festivos}
           onSelectTask={setActiveTaskId}
           onCycleStatus={onCycleStatus}
         />
       )}
 
-      {/* Vista Mensual (Cuadrícula de 30/31 días) */}
+      {/* VISTA MENSUAL: Cuadrícula de días con festivos y contador de tareas */}
       {view === 'mensual' && (
         <div className="month-grid-container">
           {getMonthMatrix(
             Number(date.split('-')[0]),
             Number(date.split('-')[1]) - 1
-          ).map((mDay) => (
-            <button
-              key={mDay.isoDate}
-              type="button"
-              className={`month-cell ${mDay.isoDate === date ? 'is-selected' : ''}`}
-              onClick={() => navigate(`/calendar/diario/${mDay.isoDate}`)}
-            >
-              <span>{mDay.dayNumber}</span>
-            </button>
-          ))}
+          ).map((mDay) => {
+            const festivoMes = festivos.find((f) => f.isoDate === mDay.isoDate);
+            const tareasMes = tasks.filter((t) => t.isoDate === mDay.isoDate);
+
+            return (
+              <button
+                key={mDay.isoDate}
+                type="button"
+                title={festivoMes ? festivoMes.title : ''}
+                className={`month-cell ${mDay.isoDate === date ? 'is-selected' : ''} ${
+                  festivoMes ? 'is-holiday' : ''
+                }`}
+                onClick={() => navigate(`/calendar/diario/${mDay.isoDate}`)}
+              >
+                <span className="month-day-num">{mDay.dayNumber}</span>
+                {festivoMes && (
+                  <span className="month-holiday-label">{festivoMes.title}</span>
+                )}
+                {tareasMes.length > 0 && (
+                  <span className="month-task-dot">{tareasMes.length}</span>
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
 
@@ -109,7 +160,10 @@ export default function CalendarPage({
         />
       )}
 
-      <BottomNav activeTab="calendar" onNavigate={(tab) => navigate(`/${tab === 'home' ? '' : tab}`)} />
+      <BottomNav
+        activeTab="calendar"
+        onNavigate={(tab) => navigate(`/${tab === 'home' ? '' : tab}`)}
+      />
     </div>
   );
 }

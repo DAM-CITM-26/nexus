@@ -1,5 +1,5 @@
 // src/App.jsx
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   HashRouter,
   Routes,
@@ -12,33 +12,15 @@ import HomePage from './pages/HomePage';
 import NewTaskPage from './pages/NewTaskPage';
 import EditTaskPage from './pages/EditTaskPage';
 import CalendarPage from './pages/CalendarPage';
-import NoEncontrada from './pages/noPageFound'; // <-- 1. IMPORTAR PÁGINA 404
-import { pedirTarea } from './utils/tasksAPI';// <-- 1. IMPORTAR pedirTarea
+import NoEncontrada from './pages/noPageFound';
+import { useTasks } from './hooks/useTasks';
+import { useFestivos } from './hooks/useFestivos';
 import './App.css';
 import './Estilos.css';
-import { useFestivos } from './hooks/useFestivos';
 
-const INITIAL_TASKS = [
-  {
-    id: '1',
-    title: 'Reunión de Diseño',
-    status: 'pendiente',
-    priority: 'importante',
-    deadline: '8:00 PM',
-    eventTime: '13 Noviembre 2026 · 8:00 PM',
-    date: { day: '13', month: 'Noviembre', year: '2026' },
-    isoDate: '2026-11-13',
-    description: 'Revisión de avances del diseño de la interfaz.',
-    location: 'Oficina Central',
-    hasNotification: true,
-    reminderConfig: { reminderTime: '30 minutos antes', repeat: 'Una sola vez' },
-  },
-];
-
-// Wrapper que consulta la tarea por ID y pasa el error si no existe
-function EditTaskRouteWrapper({ tasks, onNavigate, onUpdateTask }) {
+function EditTaskRouteWrapper({ getTaskById, onNavigate, onUpdateTask }) {
   const { id } = useParams();
-  const { tarea, error } = pedirTarea(tasks, id);
+  const { tarea, error } = getTaskById(id);
 
   return (
     <EditTaskPage
@@ -50,78 +32,45 @@ function EditTaskRouteWrapper({ tasks, onNavigate, onUpdateTask }) {
   );
 }
 
-// Contenido principal con acceso a useNavigate()
 function AppContent() {
   const navigate = useNavigate();
+
+  // Estado y lógica de negocio delegados a Custom Hooks
+  const {
+    tasks,
+    addTask,
+    updateTask,
+    cycleStatus,
+    cyclePriority,
+    getTaskById,
+  } = useTasks();
 
   const [region, setRegion] = useState('ES-CT');
   const currentYear = new Date().getFullYear();
   const { festivos, cargando, error, reintentar } = useFestivos(currentYear, region);
 
-  const [tasks, setTasks] = useState(() => {
-    const saved = localStorage.getItem('nexus_tasks');
-    return saved ? JSON.parse(saved) : INITIAL_TASKS;
-  });
-
-  useEffect(() => {
-    localStorage.setItem('nexus_tasks', JSON.stringify(tasks));
-  }, [tasks]);
-
-  // Adaptador para mantener compatible tu prop onNavigate('home' | 'create' | 'calendar' | 'progress')
+  // Navegación
   const handleNavigate = (page) => {
-    if (page === 'home') navigate('/');
-    else if (page === 'create') navigate('/create');
-    else if (page === 'calendar') navigate('/calendar');
-    else if (page === 'progress') navigate('/progress');
+    const routesMap = {
+      home: '/',
+      create: '/create',
+      calendar: '/calendar',
+      progress: '/progress',
+    };
+    if (routesMap[page]) navigate(routesMap[page]);
   };
 
-  // Crear nueva tarea
-  const handleAddTask = (newTask) => {
-    setTasks((prev) => [newTask, ...prev]);
-  };
-
-  // Abrir pantalla de edición con una tarea específica
   const handleStartEdit = (task) => {
     navigate(`/edit/${task.id}`);
   };
 
-  // Guardar los cambios editados de una tarea existente
-  const handleUpdateTask = (updatedTask) => {
-    setTasks((prev) =>
-      prev.map((t) => (t.id === updatedTask.id ? updatedTask : t))
-    );
-  };
-
-  // Alternar estado rápidamente al pulsar StatusBadge
-  const handleCycleStatus = (taskId) => {
-    const order = ['pendiente', 'en_proceso', 'hecho'];
-    setTasks((prev) =>
-      prev.map((t) => {
-        if (t.id !== taskId) return t;
-        const next = order[(order.indexOf(t.status) + 1) % order.length];
-        return { ...t, status: next };
-      })
-    );
-  };
-
-  // Alternar prioridad rápidamente al pulsar PriorityBadge
-  const handleCyclePriority = (taskId) => {
-    const order = ['importante', 'no_urgente', 'descartable'];
-    setTasks((prev) =>
-      prev.map((t) => {
-        if (t.id !== taskId) return t;
-        const next = order[(order.indexOf(t.priority) + 1) % order.length];
-        return { ...t, priority: next };
-      })
-    );
-  };
-
-  const todayIso = new Date().toISOString().split('T')[0];
+  // Fecha local de hoy en formato "YYYY-MM-DD"
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
   return (
     <main className="app-root">
       <Routes>
-        {/* Pantalla principal */}
         <Route
           path="/"
           element={
@@ -133,42 +82,38 @@ function AppContent() {
               onReintentarFestivos={reintentar}
               onNavigate={handleNavigate}
               onEditTask={handleStartEdit}
-              onCycleStatus={handleCycleStatus}
-              onCyclePriority={handleCyclePriority}
+              onCycleStatus={cycleStatus}
+              onCyclePriority={cyclePriority}
             />
           }
         />
 
-        {/* Crear nueva tarea */}
         <Route
           path="/create"
           element={
             <NewTaskPage
               onNavigate={handleNavigate}
-              onAddTask={handleAddTask}
+              onAddTask={addTask}
             />
           }
         />
 
-        {/* Editar tarea existente */}
         <Route
           path="/edit/:id"
           element={
             <EditTaskRouteWrapper
-              tasks={tasks}
+              getTaskById={getTaskById}
               onNavigate={handleNavigate}
-              onUpdateTask={handleUpdateTask}
+              onUpdateTask={updateTask}
             />
           }
         />
 
-        {/* Redirección automática al abrir el calendario desde HomePage */}
         <Route
           path="/calendar"
           element={<Navigate to={`/calendar/semanal/${todayIso}`} replace />}
         />
 
-        {/* Calendario completo con festivos y selector de comunidad */}
         <Route
           path="/calendar/:view/:date"
           element={
@@ -180,16 +125,14 @@ function AppContent() {
               onReintentarFestivos={reintentar}
               region={region}
               onChangeRegion={setRegion}
-              onCycleStatus={handleCycleStatus}
-              onCyclePriority={handleCyclePriority}
+              onCycleStatus={cycleStatus}
+              onCyclePriority={cyclePriority}
             />
           }
         />
 
-        {/* Pantalla de progreso */}
         <Route path="/progress" element={<div>Pantalla de Progreso</div>} />
 
-        {/* Ruta comodín 404 */}
         <Route
           path="*"
           element={<NoEncontrada onNavigate={handleNavigate} />}
@@ -201,7 +144,6 @@ function AppContent() {
 
 export default function App() {
   return (
-    /* <-- 3. CAMBIADO A HashRouter EN LUGAR DE BrowserRouter --> */
     <HashRouter>
       <AppContent />
     </HashRouter>

@@ -42,6 +42,13 @@ export default function CalendarPage({
     navigate(`/calendar/${view}/${newIsoDate}`);
   };
 
+const handleShiftMonth = (monthsOffset) => {
+    const [y, m] = date.split('-').map(Number);
+    const nextDate = new Date(y, m - 1 + monthsOffset, 1, 12);
+    const nextIso = nextDate.toISOString().split('T')[0];
+    navigate(`/calendar/${view}/${nextIso}`);
+  };
+
   const handleShiftWeek = (daysOffset) => {
     const current = new Date(`${date}T12:00:00`);
     current.setDate(current.getDate() + daysOffset);
@@ -85,12 +92,14 @@ export default function CalendarPage({
 
       {/* Tira navegable de días de la semana */}
       <WeekNavigatorStrip
+        currentView={view}
         weekDays={weekDays}
         selectedIsoDate={date}
         tasks={tasks}
         festivos={festivos}
         onSelectDate={handleSelectDate}
         onShiftWeek={handleShiftWeek}
+        onShiftMonth={handleShiftMonth}
       />
 
       {/* Banner destacado si el día activo es festivo */}
@@ -113,7 +122,7 @@ export default function CalendarPage({
         />
       )}
 
-      {/* VISTA MENSUAL: Cuadrícula de días con festivos y contador de tareas */}
+      {/* VISTA MENSUAL: Celdas uniformes con color de festivo (sin texto que desborde) */}
       {view === 'mensual' && (
         <div className="month-grid-container">
           {getMonthMatrix(
@@ -127,19 +136,14 @@ export default function CalendarPage({
               <button
                 key={mDay.isoDate}
                 type="button"
-                title={festivoMes ? festivoMes.title : ''}
+                title={festivoMes ? `Festivo: ${festivoMes.title}` : ''}
                 className={`month-cell ${mDay.isoDate === date ? 'is-selected' : ''} ${
                   festivoMes ? 'is-holiday' : ''
                 }`}
                 onClick={() => navigate(`/calendar/diario/${mDay.isoDate}`)}
               >
                 <span className="month-day-num">{mDay.dayNumber}</span>
-                {festivoMes && (
-                  <span className="month-holiday-label">{festivoMes.title}</span>
-                )}
-                {tareasMes.length > 0 && (
-                  <span className="month-task-dot">{tareasMes.length}</span>
-                )}
+                {tareasMes.length > 0 && <span className="month-task-dot" />}
               </button>
             );
           })}

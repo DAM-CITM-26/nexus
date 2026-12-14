@@ -121,7 +121,7 @@ function AppContent() {
   return (
     <main className="app-root">
       <Routes>
-        {/* gestion API tiempo */}
+        {/* Pantalla principal */}
         <Route
           path="/"
           element={
@@ -131,19 +131,6 @@ function AppContent() {
               cargandoFestivos={cargando}
               errorFestivos={error}
               onReintentarFestivos={reintentar}
-              onNavigate={handleNavigate}
-              onEditTask={handleStartEdit}
-              onCycleStatus={handleCycleStatus}
-              onCyclePriority={handleCyclePriority}
-            />
-          }
-        />
-        {/* Pantalla principal */}
-        <Route
-          path="/"
-          element={
-            <HomePage
-              tasks={tasks}
               onNavigate={handleNavigate}
               onEditTask={handleStartEdit}
               onCycleStatus={handleCycleStatus}
@@ -181,12 +168,18 @@ function AppContent() {
           element={<Navigate to={`/calendar/semanal/${todayIso}`} replace />}
         />
 
-        {/* Calendario completo con vista (mensual/semanal/diario) y fecha */}
+        {/* Calendario completo con festivos y selector de comunidad */}
         <Route
           path="/calendar/:view/:date"
           element={
             <CalendarPage
               tasks={tasks}
+              festivos={festivos}
+              cargandoFestivos={cargando}
+              errorFestivos={error}
+              onReintentarFestivos={reintentar}
+              region={region}
+              onChangeRegion={setRegion}
               onCycleStatus={handleCycleStatus}
               onCyclePriority={handleCyclePriority}
             />
@@ -196,7 +189,7 @@ function AppContent() {
         {/* Pantalla de progreso */}
         <Route path="/progress" element={<div>Pantalla de Progreso</div>} />
 
-        {/* <-- 2. RUTA COMODÍN 404 (siempre la última dentro de <Routes>) --> */}
+        {/* Ruta comodín 404 */}
         <Route
           path="*"
           element={<NoEncontrada onNavigate={handleNavigate} />}

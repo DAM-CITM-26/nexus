@@ -42,10 +42,11 @@ export default function NewTaskPage({ onNavigate, onAddTask }) {
   const [reminderTime, setReminderTime] = useState('30 minutos antes');
   const [repeat, setRepeat] = useState('Una sola vez');
 
-  // Estados de los diales de Fecha
-  const [month, setMonth] = useState('Noviembre');
-  const [day, setDay] = useState('13');
-  const [year, setYear] = useState('2026');
+// Estados de los diales de Fecha (inicializados dinámicamente a HOY)
+  const today = new Date();
+  const [month, setMonth] = useState(MONTHS[today.getMonth()]);
+  const [day, setDay] = useState(String(today.getDate()));
+  const [year, setYear] = useState(String(today.getFullYear()));
 
   // Estados de los diales de Hora
   const [hour, setHour] = useState('11');

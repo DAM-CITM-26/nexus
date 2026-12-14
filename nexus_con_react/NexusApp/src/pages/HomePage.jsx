@@ -45,19 +45,22 @@ export default function HomePage({
     return currentMonthName;
   };
 
-const deadlineToMinutes = (deadline) => { 
-  //enviamos deadline en formato "8:00 PM", es un string
-  const [time, period] = deadline.split(' ');   //separar hora y AM/PM
-  let [hours, minutes] = time.split(':').map(Number);
-  if (period.toLowerCase() === 'pm' && hours !== 12) {
-    hours += 12;
-  } else if (period.toLowerCase() === 'am' && hours === 12) {
-    hours = 0;
-  }
-  console.log(/*period,*/ hours+minutes/100);
-  return hours.toString(); //retorna 19 (7 pm)
-};
+const deadlineToMinutes = (deadline = '12:00 PM') => {
+    if (typeof deadline !== 'string' || !deadline.includes(' ')) return 0;
+    const [time, period] = deadline.split(' ');
+    let [hours, minutes] = time.split(':').map(Number);
+    if (period.toLowerCase() === 'pm' && hours !== 12) {
+      hours += 12;
+    } else if (period.toLowerCase() === 'am' && hours === 12) {
+      hours = 0;
+    }
+    return hours * 60 + (minutes || 0); // Devuelve minutos reales (número) para ordenar bien
+  };
 
+  // Fecha local de hoy en formato exacto "YYYY-MM-DD"
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  
   return (
     <div className="home-page-container">
       <Header />
@@ -77,14 +80,17 @@ const deadlineToMinutes = (deadline) => {
           <hr className="divider" />
           <div className="task-list-scroll">
             {tasks
-              .filter((task) => task.date.day === CurrentDay() 
-              && task.date.month.toLowerCase() === CurrentMonth().toLowerCase()
-              && task.date.year === new Date().getFullYear().toString()
-            )   
-            .sort((a, b) => {
-              return deadlineToMinutes(a.deadline) > deadlineToMinutes(b.deadline) ? 1 : -1;
-            }
-          )
+              .filter((task) => {
+                // 1. Prioriza comparar por isoDate ("2026-12-14")
+                if (task.isoDate) return task.isoDate === todayIso;
+                // 2. Respaldo seguro con ?. por si hay tareas antiguas sin task.date
+                return (
+                  task.date?.day === CurrentDay() &&
+                  task.date?.month?.toLowerCase() === CurrentMonth().toLowerCase() &&
+                  task.date?.year === String(now.getFullYear())
+                );
+              })
+              .sort((a, b) => deadlineToMinutes(a.deadline) - deadlineToMinutes(b.deadline))
               .map((task) => (
                 <TaskCard
                   key={task.id}
@@ -92,8 +98,8 @@ const deadlineToMinutes = (deadline) => {
                   onClickTask={(t) => setActiveTaskId(t.id)}
                   onChangeStatus={onCycleStatus}
                   onChangePriority={onCyclePriority}
-              />
-            ))}
+                />
+              ))}
           </div>
         </section>
       </main>

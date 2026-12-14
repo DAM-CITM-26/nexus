@@ -75,3 +75,40 @@ export function useTasks() {
     getTaskById,
   };
 }
+
+// Calculos de fechas para HomePage
+import { useMemo } from 'react'; // (asegúrate de incluir useMemo en los imports de arriba)
+
+function deadlineToMinutes(deadline = '12:00 PM') {
+  if (typeof deadline !== 'string' || !deadline.includes(' ')) return 0;
+  const [time, period] = deadline.split(' ');
+  let [hours, minutes] = time.split(':').map(Number);
+  if (period.toLowerCase() === 'pm' && hours !== 12) hours += 12;
+  else if (period.toLowerCase() === 'am' && hours === 12) hours = 0;
+  return hours * 60 + (minutes || 0);
+}
+
+export function useTodayTasks(tasks = []) {
+  return useMemo(() => {
+    const now = new Date();
+    const dayStr = String(now.getDate());
+    const monthName = new Intl.DateTimeFormat('es-ES', { month: 'long' }).format(now);
+    const yearStr = String(now.getFullYear());
+    const formattedToday = `${dayStr} ${monthName} ${yearStr}`;
+
+    const todayIso = `${yearStr}-${String(now.getMonth() + 1).padStart(2, '0')}-${dayStr.padStart(2, '0')}`;
+
+    const todayTasks = tasks
+      .filter((task) => {
+        if (task.isoDate) return task.isoDate === todayIso;
+        return (
+          task.date?.day === dayStr &&
+          task.date?.month?.toLowerCase() === monthName.toLowerCase() &&
+          task.date?.year === yearStr
+        );
+      })
+      .sort((a, b) => deadlineToMinutes(a.deadline) - deadlineToMinutes(b.deadline));
+
+    return { formattedToday, todayTasks };
+  }, [tasks]);
+}

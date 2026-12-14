@@ -1,6 +1,6 @@
 // src/pages/HomePage.jsx
 import { useState } from 'react';
-import Header from '../components/Header';
+import Header from '../components/header';
 import CalendarWidget from '../components/CalendarWidget';
 import TaskCard from '../components/TaskCard';
 import TaskOverlay from '../components/TaskOverlay';
@@ -8,7 +8,11 @@ import BottomNav from '../components/BottomNav';
 //import './HomePage.css';
 
 export default function HomePage({
-  tasks,
+  tasks = [],
+  festivos = [],
+  cargandoFestivos = false,
+  errorFestivos = null,
+  onReintentarFestivos,
   onNavigate,
   onEditTask,
   onCycleStatus,
@@ -60,9 +64,13 @@ const deadlineToMinutes = (deadline) => {
 
       <main className="home-content">
         <CalendarWidget
-  tasks={tasks}
-  onOpenCalendar={() => onNavigate('calendar')}
-/>
+          tasks={tasks}
+          festivos={festivos}
+          cargando={cargandoFestivos}
+          error={errorFestivos}
+          onReintentar={onReintentarFestivos}
+          onOpenCalendar={() => onNavigate('calendar')}
+        />
 
         <section className="due-today-section">
           <h2 className="section-title">Para hoy: {CurrentDate()}</h2>

@@ -16,6 +16,7 @@ import NoEncontrada from './pages/noPageFound'; // <-- 1. IMPORTAR PÁGINA 404
 import { pedirTarea } from './utils/tasksAPI';// <-- 1. IMPORTAR pedirTarea
 import './App.css';
 import './Estilos.css';
+import { useFestivos } from './hooks/useFestivos';
 
 const INITIAL_TASKS = [
   {
@@ -52,6 +53,10 @@ function EditTaskRouteWrapper({ tasks, onNavigate, onUpdateTask }) {
 // Contenido principal con acceso a useNavigate()
 function AppContent() {
   const navigate = useNavigate();
+
+  const [region, setRegion] = useState('ES-CT');
+  const currentYear = new Date().getFullYear();
+  const { festivos, cargando, error, reintentar } = useFestivos(currentYear, region);
 
   const [tasks, setTasks] = useState(() => {
     const saved = localStorage.getItem('nexus_tasks');
@@ -116,6 +121,23 @@ function AppContent() {
   return (
     <main className="app-root">
       <Routes>
+        {/* gestion API tiempo */}
+        <Route
+          path="/"
+          element={
+            <HomePage
+              tasks={tasks}
+              festivos={festivos}
+              cargandoFestivos={cargando}
+              errorFestivos={error}
+              onReintentarFestivos={reintentar}
+              onNavigate={handleNavigate}
+              onEditTask={handleStartEdit}
+              onCycleStatus={handleCycleStatus}
+              onCyclePriority={handleCyclePriority}
+            />
+          }
+        />
         {/* Pantalla principal */}
         <Route
           path="/"

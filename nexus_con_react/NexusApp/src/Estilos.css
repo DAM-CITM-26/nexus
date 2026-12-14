@@ -690,3 +690,200 @@ button.overlay-row-conf{
   background-color: var(--color-peach-main, #fbd39d);
   font-weight: 700;
 }
+/* =========================================================
+   CORRECCIONES DE CAPAS FIJAS Y WIDGET DE CALENDARIO
+   ========================================================= */
+.header-container,
+.bottom-nav {
+  z-index: 100;
+}
+
+.day-circle {
+  position: relative; /* Necesario para posicionar .event-dot */
+}
+
+.event-dot {
+  position: absolute;
+  bottom: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.day-column.is-today .day-circle {
+  background-color: var(--color-secundario-claro, #fbd39d);
+  font-weight: 700;
+}
+
+.day-column.is-holiday .day-circle {
+  border: 2px solid #9333ea;
+  color: #6b21a8;
+  font-weight: 700;
+}
+
+.holiday-mini-tag {
+  font-size: 0.6rem;
+  color: #6b21a8;
+  max-width: 42px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+/* =========================================================
+   CONTROLES DE API DE FESTIVOS Y COMUNIDAD AUTÓNOMA
+   ========================================================= */
+.calendar-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+}
+
+/* Reutiliza la estética de .reminder-field select */
+.region-select {
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid #d8c2a3;
+  background-color: var(--color-primario-claro, #fcf6ea);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #222;
+}
+
+.holiday-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background-color: #fee2e2;
+  color: #991b1b;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  margin-bottom: 8px;
+}
+
+.retry-btn,
+.holiday-error button {
+  background-color: #991b1b;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.holiday-banner {
+  margin: 4px 16px 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: #f3e8ff;
+  border: 1px solid #d8b4fe;
+  color: #6b21a8;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* =========================================================
+   FESTIVOS EN SCHEDULE TIME GRID (SEMANAL / DIARIO) Y MES
+   ========================================================= */
+.day-events-column.is-holiday-column {
+  background-color: rgba(243, 232, 255, 0.45);
+  border-left: 1px dashed #c084fc;
+  border-right: 1px dashed #c084fc;
+}
+
+.grid-holiday-pill {
+  position: sticky;
+  top: 2px;
+  z-index: 4;
+  margin: 2px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background-color: #f3e8ff;
+  border: 1px solid #d8b4fe;
+  color: #6b21a8;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.month-cell.is-holiday {
+  background-color: #f3e8ff;
+  border: 1.5px solid #a855f7;
+  color: #581c87;
+}
+
+.month-holiday-label {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: #7e22ce;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* =========================================================
+   PÁGINA 404 (NoEncontrada.jsx)
+   ========================================================= */
+.noPageFound {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100vh;
+  padding-top: 10vh;
+  padding-bottom: 85px;
+  box-sizing: border-box;
+  background-color: var(--color-fondo-claro);
+}
+
+.noPageFound .home-content {
+  flex: 1;
+  justify-content: center;
+}
+
+.noPageFound .due-today-section {
+  max-width: 340px;
+  align-items: center;
+  text-align: center;
+}
+
+.centrado {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.enlace-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.no-page-logo {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px 20px;
+  box-sizing: border-box;
+}
+
+.no-page-logo svg,
+.no-page-logo img {
+  width: 85% !important;
+  max-width: 380px;
+  height: auto !important;
+}

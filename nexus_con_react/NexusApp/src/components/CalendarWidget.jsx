@@ -1,3 +1,4 @@
+// src/components/CalendarWidget.jsx
 import Icon from './Icon';
 
 const PRIORITY_COLORS = {
@@ -6,8 +7,7 @@ const PRIORITY_COLORS = {
   descartable: '#4caf50',
 };
 
-// Genera los 7 días (Lun a Dom) de la semana actual usando la API nativa Intl
-function getCurrentWeekDays(tasks = []) {
+function getCurrentWeekDays(tasks = [], festivos = []) {
   const today = new Date();
   const dayOfWeek = today.getDay(); // 0 (Dom) - 6 (Sáb)
   const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
@@ -21,53 +21,82 @@ function getCurrentWeekDays(tasks = []) {
     const current = new Date(monday);
     current.setDate(monday.getDate() + i);
 
-    // Formato YYYY-MM-DD local para comparar con task.isoDate
     const yyyy = current.getFullYear();
     const mm = String(current.getMonth() + 1).padStart(2, '0');
     const dd = String(current.getDate()).padStart(2, '0');
     const isoDate = `${yyyy}-${mm}-${dd}`;
 
-    // Comprobar si hay tareas ese día
     const dayTasks = tasks.filter((t) => t.isoDate === isoDate);
+    const dayHoliday = festivos.find((f) => f.isoDate === isoDate);
     const firstTask = dayTasks[0];
 
-    // Capitalizar día corto ("lun." -> "Lun")
     const rawWeekday = dayFormatter.format(current).replace('.', '');
     const dayLabel = rawWeekday.charAt(0).toUpperCase() + rawWeekday.slice(1);
+
+    let dotColor = null;
+    if (dayHoliday) {
+      dotColor = '#9333ea'; // Morado para festivo oficial
+    } else if (firstTask) {
+      dotColor = PRIORITY_COLORS[firstTask.priority] || '#d99b4e';
+    }
 
     return {
       isoDate,
       day: dayLabel,
       date: current.getDate(),
       isToday: current.toDateString() === today.toDateString(),
-      hasEvent: dayTasks.length > 0,
-      dotColor: firstTask
-        ? PRIORITY_COLORS[firstTask.priority] || '#d99b4e'
-        : null,
+      hasEvent: dayTasks.length > 0 || Boolean(dayHoliday),
+      dotColor,
+      holidayTitle: dayHoliday ? dayHoliday.title : null,
     };
   });
 }
 
-export default function CalendarWidget({ tasks = [], onOpenCalendar }) {
+export default function CalendarWidget({
+  tasks = [],
+  festivos = [],
+  cargando = false,
+  error = null,
+  onReintentar,
+  onOpenCalendar,
+}) {
   const today = new Date();
 
-  // Mes y año dinámicos ("diciembre 2026" -> "Diciembre 2026")
   const rawMonthYear = new Intl.DateTimeFormat('es-ES', {
     month: 'long',
     year: 'numeric',
   }).format(today);
   const title = rawMonthYear.charAt(0).toUpperCase() + rawMonthYear.slice(1);
 
-  const days = getCurrentWeekDays(tasks);
+  const days = getCurrentWeekDays(tasks, festivos);
 
   return (
     <div className="calendar-card" onClick={onOpenCalendar}>
-      <h2 className="calendar-title">{title}</h2>
+      <div className="calendar-card-header">
+        <h2 className="calendar-title">{title}</h2>
+        {cargando && <span className="holiday-loading">Cargando...</span>}
+      </div>
+
+      {error && (
+        <div
+          className="holiday-error"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <span>⚠️ Error al cargar festivos</span>
+          <button type="button" onClick={onReintentar}>
+            Reintentar
+          </button>
+        </div>
+      )}
+
       <div className="days-row">
         {days.map((item) => (
           <div
             key={item.isoDate}
-            className={`day-column ${item.isToday ? 'is-today' : ''}`}
+            title={item.holidayTitle ? `Festivo: ${item.holidayTitle}` : ''}
+            className={`day-column ${item.isToday ? 'is-today' : ''} ${
+              item.holidayTitle ? 'is-holiday' : ''
+            }`}
           >
             <span className="day-label">{item.day}</span>
             <div className="day-circle">
@@ -79,6 +108,9 @@ export default function CalendarWidget({ tasks = [], onOpenCalendar }) {
               )}
               {item.date}
             </div>
+            {item.holidayTitle && (
+              <span className="holiday-mini-tag">{item.holidayTitle}</span>
+            )}
           </div>
         ))}
         <button type="button" className="settings-btn">

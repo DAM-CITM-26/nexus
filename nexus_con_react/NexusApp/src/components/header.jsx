@@ -12,13 +12,13 @@ export default function Header({ onOpenSettings, onToggleTheme }) {
         <div><Icon name="LogoOGR" /></div>
         <div className="search-bar">
           <input id="search" type="text" placeholder="Buscar..." />
-          <button type="button" aria-lable="buscar" className="search-icon">
+          <button type="button" aria-label="buscar" className="search-icon">
             <Icon name="lupa" />
           </button>
         </div>
         <button
           type="button"
-          aria-lable="abrir menú de configuración"
+          aria-label="abrir menú de configuración"
           className="settings-btn"
           onClick={() => setIsConfOpen((prev) => !prev)}
         >

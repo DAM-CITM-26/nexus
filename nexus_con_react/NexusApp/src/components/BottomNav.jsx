@@ -6,7 +6,7 @@ export default function BottomNav({ activeTab, onNavigate }) {
       {/* Botón flotante a la izquierda (Progreso) */}
       <button 
         className="floating-btn-left"
-        aria-lable="navegar a pestaña progreso"
+        aria-label="navegar a pestaña progreso"
         onClick={() => onNavigate('progress')}
       >
       <Icon name="progres" />
@@ -15,7 +15,7 @@ export default function BottomNav({ activeTab, onNavigate }) {
       {/* Botón central (Página Actual / Inicio) */}
       <button 
         className={`home-btn ${activeTab === 'home' ? 'active' : ''}`}
-        aria-lable="navegar a pestaña principal"
+        aria-label="navegar a pestaña principal"
         onClick={() => onNavigate('home')}
       >
        <Icon name="home" />
@@ -24,7 +24,7 @@ export default function BottomNav({ activeTab, onNavigate }) {
       {/* Botón flotante a la derecha (Creación) */}
       <button 
         className="floating-btn-right" 
-        aria-lable="crear un nuevo evento"
+        aria-label="crear un nuevo evento"
         onClick={() => onNavigate('create')}
       >
         <Icon name="plus" />

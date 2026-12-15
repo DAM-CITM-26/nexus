@@ -211,7 +211,7 @@ width: 70%;
   flex-direction: row; /* Es la dirección por defecto */
   align-items: center; /* Alinea los elementos verticalmente al centro */
   justify-content: space-between; /* Distribuye el espacio horizontalmente */
-  gap: 12px; /* Espacio uniforme entre cada elemento */
+  gap: 2.5vw /*12px*/; /* Espacio uniforme entre cada elemento */
 
 }
 .day-column{
@@ -289,7 +289,7 @@ width: 70%;
   justify-content: space-around;
   
   position: fixed;
-  bottom: 0;
+  bottom: 1vh;
 }
 .floating-btn-left, .floating-btn-right{
   background-color: var(--color-primario-claro);

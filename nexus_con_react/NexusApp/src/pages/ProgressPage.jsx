@@ -5,8 +5,15 @@ import Header from '../components/Header';
 import BottomNav from '../components/BottomNav';
 import ProgressViewTabs from '../components/ProgressViewTabs';
 import ProgressBarChart from '../components/ProgressBarChart';
+import TaskStatusAccordion from '../components/TaskStatusAccordion';
 import { useCalendar } from '../hooks/useCalendar';
-import { buildProgress, getPeriodLabel, shiftDate } from '../utils/progressData';
+import {
+  buildProgress,
+  getPeriodLabel,
+  shiftDate,
+  getPeriodTasks,
+  groupByStatus,
+} from '../utils/progressData';
 
 export default function ProgressPage({ tasks = [] }) {
   // useCalendar solo se usa para navegar con el BottomNav (goToTab).
@@ -26,6 +33,12 @@ export default function ProgressPage({ tasks = [] }) {
   // Cada vez que cambia la pestaña, la fecha o las tareas se recalculan las filas
   const { rows, rowHeight, showBarText, summary } = useMemo(
     () => buildProgress(view, tasks, cursor),
+    [view, tasks, cursor]
+  );
+
+  // Tareas del periodo mostrado, agrupadas por estatus para los desplegables
+  const groups = useMemo(
+    () => groupByStatus(getPeriodTasks(view, tasks, cursor)),
     [view, tasks, cursor]
   );
 
@@ -94,6 +107,8 @@ export default function ProgressPage({ tasks = [] }) {
           rowHeight={rowHeight}
           showBarText={showBarText}
         />
+
+        <TaskStatusAccordion groups={groups} />
       </main>
 
       <BottomNav activeTab="progress" onNavigate={goToTab} />

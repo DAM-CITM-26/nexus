@@ -163,3 +163,53 @@ export function buildProgress(view, tasks, date) {
     summary: count(list), // barra superior "5 / 9  55%"
   };
 }
+
+// ---------- tareas del periodo y agrupación por estatus ----------
+
+// Tareas que caen dentro del periodo que muestra el gráfico (año, mes, semana o día)
+export function getPeriodTasks(view, tasks, date) {
+  const y = date.getFullYear();
+  let inRange;
+
+  if (view === 'anual') {
+    inRange = (k) => k.startsWith(`${y}-`);
+  } else if (view === 'mensual') {
+    const prefix = `${y}-${pad(date.getMonth() + 1)}`;
+    inRange = (k) => k.startsWith(prefix);
+  } else if (view === 'semanal') {
+    const monday = getMonday(date);
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6);
+    const from = dateKey(monday);
+    const to = dateKey(sunday);
+    inRange = (k) => k >= from && k <= to;
+  } else {
+    const day = dateKey(date);
+    inRange = (k) => k === day;
+  }
+
+  return tasks
+    .filter((t) => {
+      const k = getTaskDate(t);
+      return k && inRange(k);
+    })
+    .sort((a, b) => getTaskDate(a).localeCompare(getTaskDate(b)));
+}
+
+// Hechas / En proceso / Pendientes
+export function groupByStatus(list) {
+  const groups = { hechas: [], proceso: [], pendientes: [] };
+  list.forEach((t) => {
+    const s = norm(t.status);
+    if (isDone(t)) groups.hechas.push(t);
+    else if (/proceso|progress|curso|doing/.test(s)) groups.proceso.push(t);
+    else groups.pendientes.push(t);
+  });
+  return groups;
+}
+
+// '2026-12-15' -> '15/12'
+export function formatShortDate(task) {
+  const [, m, d] = getTaskDate(task).split('-');
+  return d && m ? `${d}/${m}` : '';
+}

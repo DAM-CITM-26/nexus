@@ -236,3 +236,79 @@
   margin: 8px 0 0;
   font-style: italic;
 }
+
+/* ---------- Desplegables por estatus (TaskStatusAccordion) ---------- */
+.tsa {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tsa-item {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.tsa-item--hechas { background: var(--orange); }
+.tsa-item--proceso { background: #e4f3fb; }
+.tsa-item--pendientes { background: #e3e3e3; }
+
+.tsa-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 1.3rem;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.tsa-icon {
+  width: 40px;
+  display: flex;
+  justify-content: center;
+}
+
+.tsa-dots {
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+}
+
+.tsa-label { flex: 1; }
+
+.tsa-arrow { font-size: 1rem; }
+
+.tsa-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 22px 18px 78px; /* alinea con el texto del título */
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tsa-task {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 1.2rem;
+}
+
+.tsa-task-date {
+  font-style: italic;
+  font-size: 0.95rem;
+  color: #555;
+  white-space: nowrap;
+}
+
+.tsa-empty {
+  font-style: italic;
+  color: #666;
+}

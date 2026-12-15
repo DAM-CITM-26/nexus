@@ -1,0 +1,234 @@
+/* src/pages/ProgressPage.css */
+
+.progress-page {
+  --orange: #fdd5a0;
+  --orange-strong: #f5b665;
+  --tab-bg: #fff3dc;
+  --gray: #b3b3b3;
+  --ink: #111;
+
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  padding-bottom: 110px; /* espacio para el BottomNav */
+}
+
+/* ---------- Pestañas (ProgressViewTabs) ---------- */
+.calendar-view-tabs {
+  display: flex;
+  margin: 0 16px;
+  background: var(--tab-bg);
+}
+
+.view-tab-btn {
+  flex: 1;
+  padding: 18px 0 14px;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 1rem;
+  color: #444;
+  cursor: pointer;
+  position: relative;
+}
+
+.view-tab-btn.active {
+  color: var(--orange-strong);
+}
+
+.view-tab-btn.active::after {
+  content: '';
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 0;
+  height: 4px;
+  border-radius: 4px 4px 0 0;
+  background: var(--orange-strong);
+}
+
+/* ---------- Contenido ---------- */
+.progress-content {
+  padding: 16px 20px;
+}
+
+.progress-week-label {
+  text-align: center;
+  font-style: italic;
+  margin: 0 0 20px;
+}
+
+.progress-view-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.progress-view-title {
+  font-size: 1.25rem;
+}
+
+.progress-view-toggle {
+  width: 100px;
+  height: 52px;
+  background: #fff;
+  border: 2px dashed #e8514a;
+  border-radius: 8px;
+  color: #e8514a;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---------- Gráfico de barras (WeeklyBarChart) ---------- */
+.pbc {
+  --row-h: 52px;
+  --label-w: 44px;
+  --value-w: 56px;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--label-w) 1fr var(--value-w);
+  row-gap: 10px;
+  padding-top: 6px;
+}
+
+/* Líneas discontinuas: ocupan solo la columna central, todas las filas */
+.pbc-grid {
+  grid-column: 2;
+  position: relative;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pbc-gridline {
+  position: absolute;
+  top: -6px;
+  bottom: -10px;
+  border-left: 1.5px dashed #555;
+}
+
+/* Cada fila usa "display: contents" para que sus 3 hijos
+   caigan directamente en las 3 columnas del grid del gráfico */
+.pbc-row {
+  display: contents;
+}
+
+.pbc-day {
+  grid-column: 1;
+  align-self: center;
+  font-style: italic;
+  font-size: 1.05rem;
+  padding-right: 10px;
+  text-align: right;
+}
+
+.pbc-track {
+  grid-column: 2;
+  position: relative;
+  height: var(--row-h);
+  border-left: 8px solid var(--ink); /* eje Y grueso */
+}
+
+.pbc-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  transition: width 0.4s ease;
+}
+
+.pbc-bar--total {
+  background: var(--gray);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.pbc-bar--done {
+  background: var(--orange);
+}
+
+.pbc-bar-text {
+  position: absolute;
+  right: 12px;
+  font-style: italic;
+  color: #666;
+  white-space: nowrap;
+}
+
+.pbc-value {
+  grid-column: 3;
+  align-self: center;
+  text-align: right;
+  font-style: italic;
+  font-size: 1.05rem;
+}
+
+/* Eje X */
+.pbc-axis {
+  grid-column: 2;
+  position: relative;
+  height: 36px;
+  border-left: 8px solid transparent;
+  border-top: 8px solid var(--ink);
+  margin-top: 4px;
+}
+
+.pbc-tick {
+  position: absolute;
+  top: 8px;
+  transform: translateX(-50%);
+  font-style: italic;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pbc-bar { transition: none; }
+}
+
+/* ---------- Etiqueta del periodo + flechas ---------- */
+.progress-period {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.progress-period .progress-week-label {
+  margin: 0;
+}
+
+.progress-period-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tab-bg);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ---------- Barra resumen de la vista diaria ---------- */
+.day-summary {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.day-summary-bar {
+  height: 36px;
+  background: #e6e6e6;
+}
+
+.day-summary-fill {
+  height: 100%;
+  background: var(--orange);
+  transition: width 0.4s ease;
+}
+
+.day-summary-text {
+  margin: 8px 0 0;
+  font-style: italic;
+}

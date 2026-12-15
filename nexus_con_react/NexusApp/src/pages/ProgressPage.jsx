@@ -1,28 +1,102 @@
-// src/pages/CalendarPage.jsx
-import { useEffect } from 'react';
-import './CalendarPages.css';
+// src/pages/ProgressPage.jsx
+import { useMemo, useState } from 'react';
+import './ProgressPage.css';
 import Header from '../components/Header';
 import BottomNav from '../components/BottomNav';
-import TaskOverlay from '../components/TaskOverlay';
 import ProgressViewTabs from '../components/ProgressViewTabs';
-import WeekNavigatorStrip from '../components/WeekNavigatorStrip';
-import ScheduleTimeGrid from '../components/ScheduleTimeGrid';
+import ProgressBarChart from '../components/ProgressBarChart';
 import { useCalendar } from '../hooks/useCalendar';
-import { COMUNIDADES_ES } from '../data/api';
+import { buildProgress, getPeriodLabel, shiftDate } from '../utils/progressData';
 
-export default function CalendarPage({
-  tasks = []
-}) {
-  const {
-    view,
-    handleSelectView,
-  } = useCalendar({ tasks })
+export default function ProgressPage({ tasks = [] }) {
+  // useCalendar solo se usa para navegar con el BottomNav (goToTab).
+  // Su "view" es la del calendario, así que NO se usa aquí.
+  const { goToTab } = useCalendar({ tasks });
+
+  // Vista propia del progreso: 'anual' | 'mensual' | 'semanal' | 'diario'
+  const [view, setView] = useState('semanal');
+
+  // Fecha de referencia: de ella salen el año, mes, semana o día mostrados
+  const [cursor, setCursor] = useState(() => new Date());
+  // '%' o '#': lo que se ve a la derecha de las barras
+  const [mode, setMode] = useState('%');
+
+  const label = getPeriodLabel(view, cursor);
+
+  // Cada vez que cambia la pestaña, la fecha o las tareas se recalculan las filas
+  const { rows, rowHeight, showBarText, summary } = useMemo(
+    () => buildProgress(view, tasks, cursor),
+    [view, tasks, cursor]
+  );
+
+  const summaryPct =
+    summary && summary.total > 0 ? Math.round((summary.done / summary.total) * 100) : 0;
+
   return (
-  <div className="calendar-page">
-    <Header />
-    {/* Pestañas: Mensual | Semanal | Diario */}
-    <ProgressViewTabs currentView={view} onSelectView={handleSelectView} />
-  </div>
-  
+    <div className="progress-page">
+      
+
+      {/* Pestañas: Anual | Mensual | Semanal | Diario */}
+      <ProgressViewTabs currentView={view} onSelectView={setView} />
+
+      <main className="progress-content">
+        {/* Etiqueta del periodo con flechas para ir al anterior / siguiente */}
+        <div className="progress-period">
+          <button
+            type="button"
+            className="progress-period-btn"
+            onClick={() => setCursor((d) => shiftDate(view, d, -1))}
+            aria-label="Periodo anterior"
+          >
+            ‹
+          </button>
+          <p className="progress-week-label">{label}</p>
+          <button
+            type="button"
+            className="progress-period-btn"
+            onClick={() => setCursor((d) => shiftDate(view, d, 1))}
+            aria-label="Periodo siguiente"
+          >
+            ›
+          </button>
+        </div>
+
+        {/* Solo en la vista diaria: barra resumen "5 / 9   55%" */}
+        {summary && (
+          <div className="day-summary">
+            <div className="day-summary-bar">
+              <div
+                className="day-summary-fill"
+                style={{ width: `${summaryPct}%` }}
+              />
+            </div>
+            <p className="day-summary-text">
+              {summary.done} / {summary.total} &nbsp;&nbsp; {summaryPct}%
+            </p>
+          </div>
+        )}
+
+        <div className="progress-view-row">
+          <span className="progress-view-title">Vista</span>
+          <button
+            type="button"
+            className="progress-view-toggle"
+            onClick={() => setMode((m) => (m === '%' ? '#' : '%'))}
+            aria-label="Cambiar entre porcentaje y número de tareas"
+          >
+            {mode}
+          </button>
+        </div>
+
+        <ProgressBarChart
+          rows={rows}
+          mode={mode}
+          rowHeight={rowHeight}
+          showBarText={showBarText}
+        />
+      </main>
+
+      <BottomNav activeTab="progress" onNavigate={goToTab} />
+    </div>
   );
 }

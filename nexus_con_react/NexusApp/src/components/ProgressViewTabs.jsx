@@ -1,4 +1,4 @@
-export default function CalendarViewTabs({ currentView, onSelectView }) {
+export default function ProgressViewTabs({ currentView, onSelectView }) {
   const tabs = [
     { id: 'anual', label: 'Anual' },
     { id: 'mensual', label: 'Mensual' },

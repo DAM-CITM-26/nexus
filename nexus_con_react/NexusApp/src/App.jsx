@@ -13,6 +13,8 @@ import NewTaskPage from './pages/NewTaskPage';
 import EditTaskPage from './pages/EditTaskPage';
 import CalendarPage from './pages/CalendarPage';
 import ProgressPage from './pages/ProgressPage';
+import SearchPage from './pages/SearchPage';
+import SettingsPage from './pages/SettingsPage';
 import NoEncontrada from './pages/noPageFound';
 import { TasksProvider, useTasksContext } from './context/TasksContext';
 import { useFestivos } from './hooks/useFestivos';
@@ -47,6 +49,8 @@ function AppContent() {
       create: '/create',
       calendar: '/calendar',
       progress: '/progress',
+      search: '/search',
+      settings: '/settings',
     };
     if (routesMap[page]) navigate(routesMap[page]);
   };
@@ -116,6 +120,14 @@ function AppContent() {
           element={ <ProgressPage/>
           } 
         />
+        {/* Pantalla de search */}
+        <Route 
+          path="/search" 
+          element={ <SearchPage/>
+          } 
+        />
+        {/* Pantalla de configuración */}
+        <Route path="/settings" element={<SettingsPage />} />
 
         {/* Ruta comodín 404 */}
         <Route

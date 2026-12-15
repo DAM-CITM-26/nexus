@@ -1,0 +1,90 @@
+/* src/pages/SettingsPage.css */
+
+.settings-page {
+  --card-bg: #fff6e3;
+  --ink: #111;
+
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  padding-bottom: 110px; /* espacio para el BottomNav */
+}
+
+.settings-content {
+  margin-top: 7vh;
+  padding: 24px 20px;
+}
+
+/* ---------- Desplegables (SettingsAccordion) ---------- */
+.sa {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sa-card {
+  background: var(--card-bg);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.sa-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 1.3rem;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sa-icon {
+  width: 44px;
+  display: flex;
+  justify-content: center;
+}
+
+.sa-label { flex: 1; }
+
+.sa-arrow { font-size: 1rem; }
+
+.sa-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 22px 14px 82px; /* alinea con el texto de la cabecera */
+}
+
+.sa-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 1.2rem;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sa-item.is-active { font-weight: 600; }
+
+.sa-check { font-size: 1.2rem; }
+
+/* ---------- Efecto de los ajustes de accesibilidad (atributos de <html>) ---------- */
+/* Ayudas visuales: texto más grande (funciona si el resto del CSS usa rem) */
+:root[data-large-text='true'] { font-size: 118%; }
+
+/* Contraste alto */
+:root[data-contrast='high'] body { filter: contrast(1.3); }
+
+/* El tema oscuro (:root[data-theme='dark']) hay que definirlo con las variables
+   de color de tu app: aquí solo se marca el atributo. */

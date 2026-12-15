@@ -47,12 +47,13 @@ export default function ProgressPage({ tasks = [] }) {
 
   return (
     <div className="progress-page">
-      <Header />
+      
+      <Header/>
 
-      {/* Pestañas: Anual | Mensual | Semanal | Diario */}
-      <ProgressViewTabs currentView={view} onSelectView={setView} />
 
       <main className="progress-content">
+              {/* Pestañas: Anual | Mensual | Semanal | Diario */}
+      <ProgressViewTabs currentView={view} onSelectView={setView} />
         {/* Etiqueta del periodo con flechas para ir al anterior / siguiente */}
         <div className="progress-period">
           <button

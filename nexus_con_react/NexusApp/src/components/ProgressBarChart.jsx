@@ -23,6 +23,11 @@ export default function ProgressBarChart({
   rowHeight = 52,
   showBarText = false,
 }) {
+  // Ancho de la columna de etiquetas según la más larga
+  // (semanal/anual: 'lun' -> 44px · mensual/diario: 'Important' -> ~104px)
+  const longestLabel = Math.max(...rows.map((r) => r.label.length), 3);
+  const labelWidth = Math.max(44, longestLabel * 10 + 14);
+
   const isTasks = mode === 'tareas';
 
   let max;
@@ -51,7 +56,7 @@ export default function ProgressBarChart({
   return (
     <div
       className="pbc"
-      style={{ '--row-h': `${rowHeight}px` }}
+      style={{ '--row-h': `${rowHeight}px`, '--label-w': `${labelWidth}px` }}
       role="img"
       aria-label="Gráfico de progreso de tareas"
     >

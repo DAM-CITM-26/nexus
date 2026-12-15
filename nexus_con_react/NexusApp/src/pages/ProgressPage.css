@@ -1,24 +1,22 @@
 /* src/pages/ProgressPage.css */
 
 .progress-page {
-  --orange: #fdd5a0;
   --orange-strong: #f5b665;
-  --tab-bg: #fff3dc;
   --gray: #b3b3b3;
-  --ink: #111;
+
 
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(  --color-fondo-claro);
   padding-bottom: 110px; /* espacio para el BottomNav */
 }
 
 /* ---------- Pestañas (ProgressViewTabs) ---------- */
 .calendar-view-tabs {
   display: flex;
-  margin: 0 16px;
-  background: var(--tab-bg);
+  margin: 1vh 16px;
+  background: var( --color-primario-claro);
 }
 
 .view-tab-btn {
@@ -50,6 +48,7 @@
 
 /* ---------- Contenido ---------- */
 .progress-content {
+  margin-top: 7vh;
   padding: 16px 20px;
 }
 
@@ -127,13 +126,14 @@
   font-size: 1.05rem;
   padding-right: 10px;
   text-align: right;
+  white-space: nowrap; /* que 'No Urg.' no se parta en dos líneas */
 }
 
 .pbc-track {
   grid-column: 2;
   position: relative;
   height: var(--row-h);
-  border-left: 8px solid var(--ink); /* eje Y grueso */
+  border-left: 8px solid var(--color-texto-claro); /* eje Y grueso */
 }
 
 .pbc-bar {
@@ -152,7 +152,7 @@
 }
 
 .pbc-bar--done {
-  background: var(--orange);
+  background: var(--color-secundario-claro);
 }
 
 .pbc-bar-text {
@@ -177,7 +177,7 @@
   position: relative;
   height: 36px;
   border-left: 8px solid transparent;
-  border-top: 8px solid var(--ink);
+  border-top: 8px solid var(--color-texto-claro);
   margin-top: 4px;
 }
 
@@ -209,7 +209,7 @@
   height: 36px;
   border: 0;
   border-radius: 50%;
-  background: var(--tab-bg);
+  background: var( --color-primario-claro);
   font-size: 1.4rem;
   line-height: 1;
   cursor: pointer;
@@ -228,7 +228,7 @@
 
 .day-summary-fill {
   height: 100%;
-  background: var(--orange);
+  background: var(--color-secundario-claro);
   transition: width 0.4s ease;
 }
 
@@ -250,7 +250,7 @@
   overflow: hidden;
 }
 
-.tsa-item--hechas { background: var(--orange); }
+.tsa-item--hechas { background: var(--color-secundario-claro); }
 .tsa-item--proceso { background: #e4f3fb; }
 .tsa-item--pendientes { background: #e3e3e3; }
 
@@ -264,7 +264,7 @@
   border: 0;
   font: inherit;
   font-size: 1.3rem;
-  color: var(--ink);
+  color: var(--color-texto-claro);
   cursor: pointer;
   text-align: left;
 }

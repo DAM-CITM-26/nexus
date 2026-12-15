@@ -35,7 +35,7 @@ function EditTaskRouteWrapper({ getTaskById, onNavigate, onUpdateTask }) {
 function AppContent() {
   const navigate = useNavigate();
 
-  // Estado y lógica de negocio delegados a Custom Hooks
+  // Estado y CRUD de tareas delegados a useTasks
   const {
     tasks,
     addTask,
@@ -45,11 +45,11 @@ function AppContent() {
     getTaskById,
   } = useTasks();
 
+  // Comunidad autónoma y año activo para la API de festivos
   const [region, setRegion] = useState('ES-CT');
-  const currentYear = new Date().getFullYear();
-  const { festivos, cargando, error, reintentar } = useFestivos(currentYear, region);
+  const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
+  const { festivos, cargando, error, reintentar } = useFestivos(selectedYear, region);
 
-  // Navegación
   const handleNavigate = (page) => {
     const routesMap = {
       home: '/',
@@ -64,13 +64,13 @@ function AppContent() {
     navigate(`/edit/${task.id}`);
   };
 
-  // Fecha local de hoy en formato "YYYY-MM-DD"
   const now = new Date();
   const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
   return (
     <main className="app-root">
       <Routes>
+        {/* Pantalla principal */}
         <Route
           path="/"
           element={
@@ -88,6 +88,7 @@ function AppContent() {
           }
         />
 
+        {/* Crear nueva tarea */}
         <Route
           path="/create"
           element={
@@ -98,6 +99,7 @@ function AppContent() {
           }
         />
 
+        {/* Editar tarea existente */}
         <Route
           path="/edit/:id"
           element={
@@ -109,11 +111,13 @@ function AppContent() {
           }
         />
 
+        {/* Redirección automática al abrir el calendario */}
         <Route
           path="/calendar"
           element={<Navigate to={`/calendar/semanal/${todayIso}`} replace />}
         />
 
+        {/* Calendario completo con festivos dinámicos por año y comunidad */}
         <Route
           path="/calendar/:view/:date"
           element={
@@ -125,14 +129,17 @@ function AppContent() {
               onReintentarFestivos={reintentar}
               region={region}
               onChangeRegion={setRegion}
+              onChangeYear={setSelectedYear}
               onCycleStatus={cycleStatus}
               onCyclePriority={cyclePriority}
             />
           }
         />
 
+        {/* Pantalla de progreso */}
         <Route path="/progress" element={<div>Pantalla de Progreso</div>} />
 
+        {/* Ruta comodín 404 */}
         <Route
           path="*"
           element={<NoEncontrada onNavigate={handleNavigate} />}

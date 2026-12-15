@@ -1,4 +1,8 @@
-// Genera las 24 horas del día (o el rango que elijas, ej. 0 a 23 o 7 a 21)
+// src/utils/calendarApi.js
+
+export const WEEKDAY_HEADERS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+// Genera las 24 horas del día (0 a 23)
 export function getDayHours(startHour = 0, endHour = 23) {
   return Array.from({ length: endHour - startHour + 1 }, (_, i) => {
     const hour = startHour + i;
@@ -9,7 +13,7 @@ export function getDayHours(startHour = 0, endHour = 23) {
   });
 }
 
-// Dada una fecha cualquiera (ej. "2026-10-07"), devuelve los 7 días (Lunes a Domingo) de esa semana
+// Dada una fecha cualquiera ("YYYY-MM-DD"), devuelve los 7 días (Lunes a Domingo) de esa semana
 export function getWeekDaysFromDate(dateString) {
   const baseDate = dateString ? new Date(`${dateString}T12:00:00`) : new Date();
   const dayOfWeek = baseDate.getDay(); // 0 (Dom) a 6 (Sáb)
@@ -24,8 +28,11 @@ export function getWeekDaysFromDate(dateString) {
     const current = new Date(monday);
     current.setDate(monday.getDate() + i);
 
-    const isoDate = current.toISOString().split('T')[0]; // "2026-10-05"
-    const rawLabel = formatter.format(current).replace('.', ''); // "lun", "mar"...
+    const yyyy = current.getFullYear();
+    const mm = String(current.getMonth() + 1).padStart(2, '0');
+    const dd = String(current.getDate()).padStart(2, '0');
+    const isoDate = `${yyyy}-${mm}-${dd}`;
+    const rawLabel = formatter.format(current).replace('.', '');
 
     return {
       isoDate,
@@ -37,18 +44,37 @@ export function getWeekDaysFromDate(dateString) {
   });
 }
 
-// Genera todos los días de un mes completo para la vista "Mensual"
+// Genera la matriz mensual alineada a Lunes (incluye huecos vacíos antes del día 1)
 export function getMonthMatrix(year, monthIndex) {
   const firstDay = new Date(year, monthIndex, 1);
   const lastDay = new Date(year, monthIndex + 1, 0);
-  const days = [];
+
+  // Convertimos 0 (Dom) - 6 (Sáb) al sistema europeo: 0 (Lun) - 6 (Dom)
+  const rawDay = firstDay.getDay();
+  const leadingEmptyDays = rawDay === 0 ? 6 : rawDay - 1;
+
+  const cells = [];
+
+  for (let e = 0; e < leadingEmptyDays; e++) {
+    cells.push({
+      id: `empty-${year}-${monthIndex}-${e}`,
+      isEmpty: true,
+    });
+  }
 
   for (let d = 1; d <= lastDay.getDate(); d++) {
     const current = new Date(year, monthIndex, d, 12);
-    days.push({
-      isoDate: current.toISOString().split('T')[0],
+    const yyyy = current.getFullYear();
+    const mm = String(current.getMonth() + 1).padStart(2, '0');
+    const dd = String(d).padStart(2, '0');
+
+    cells.push({
+      id: `${yyyy}-${mm}-${dd}`,
+      isoDate: `${yyyy}-${mm}-${dd}`,
       dayNumber: String(d),
+      isEmpty: false,
     });
   }
-  return days;
+
+  return cells;
 }

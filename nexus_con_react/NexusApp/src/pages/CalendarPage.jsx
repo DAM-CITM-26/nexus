@@ -1,4 +1,5 @@
 // src/pages/CalendarPage.jsx
+import { useEffect } from 'react';
 import './CalendarPages.css';
 import Header from '../components/Header';
 import BottomNav from '../components/BottomNav';
@@ -17,6 +18,7 @@ export default function CalendarPage({
   onReintentarFestivos,
   region = 'ES-CT',
   onChangeRegion,
+  onChangeYear,
   onCycleStatus,
   onCyclePriority,
 }) {
@@ -28,6 +30,7 @@ export default function CalendarPage({
     hourHeight,
     gridColumns,
     monthDays,
+    weekdayHeaders,
     festivoHoy,
     activeTask,
     setActiveTaskId,
@@ -40,10 +43,19 @@ export default function CalendarPage({
     goToTab,
   } = useCalendar({ tasks, festivos });
 
+  // Actualiza el año de useFestivos automáticamente al navegar a 2027, 2025, etc.
+  useEffect(() => {
+    const activeYear = Number(date.split('-')[0]);
+    if (activeYear && onChangeYear) {
+      onChangeYear(activeYear);
+    }
+  }, [date, onChangeYear]);
+
   return (
     <div className="calendar-page">
       <Header />
 
+      {/* Selector de Comunidad Autónoma + Estado de la API */}
       <div className="calendar-controls-bar">
         <select
           className="region-select"
@@ -65,8 +77,10 @@ export default function CalendarPage({
         )}
       </div>
 
+      {/* Pestañas: Mensual | Semanal | Diario */}
       <CalendarViewTabs currentView={view} onSelectView={handleSelectView} />
 
+      {/* Tira navegable de semana o cabecera de mes */}
       <WeekNavigatorStrip
         currentView={view}
         weekDays={weekDays}
@@ -78,12 +92,14 @@ export default function CalendarPage({
         onShiftMonth={handleShiftMonth}
       />
 
+      {/* Banner con el nombre del festivo al seleccionar ese día */}
       {festivoHoy && (
         <div className="holiday-banner">
           🎉 Festivo: <strong>{festivoHoy.title}</strong>
         </div>
       )}
 
+      {/* VISTA SEMANAL O DIARIA */}
       {(view === 'semanal' || view === 'diario') && (
         <ScheduleTimeGrid
           hours={hours}
@@ -95,25 +111,41 @@ export default function CalendarPage({
         />
       )}
 
+      {/* VISTA MENSUAL: Cabecera L-D + celdas alineadas al día real del mes */}
       {view === 'mensual' && (
-        <div className="month-grid-container">
-          {monthDays.map((mDay) => (
-            <button
-              key={mDay.isoDate}
-              type="button"
-              title={mDay.holiday ? `Festivo: ${mDay.holiday.title}` : ''}
-              className={`month-cell ${mDay.isSelected ? 'is-selected' : ''} ${
-                mDay.holiday ? 'is-holiday' : ''
-              }`}
-              onClick={() => goToDayView(mDay.isoDate)}
-            >
-              <span className="month-day-num">{mDay.dayNumber}</span>
-              {mDay.hasTasks && <span className="month-task-dot" />}
-            </button>
-          ))}
+        <div className="month-view-wrapper">
+          <div className="month-weekdays-header">
+            {weekdayHeaders.map((dayName) => (
+              <span key={dayName} className="month-weekday-label">
+                {dayName}
+              </span>
+            ))}
+          </div>
+
+          <div className="month-grid-container">
+            {monthDays.map((mDay) =>
+              mDay.isEmpty ? (
+                <div key={mDay.id} className="month-cell-empty" />
+              ) : (
+                <button
+                  key={mDay.isoDate}
+                  type="button"
+                  title={mDay.holiday ? `Festivo: ${mDay.holiday.title}` : ''}
+                  className={`month-cell ${mDay.isSelected ? 'is-selected' : ''} ${
+                    mDay.holiday ? 'is-holiday' : ''
+                  }`}
+                  onClick={() => goToDayView(mDay.isoDate)}
+                >
+                  <span className="month-day-num">{mDay.dayNumber}</span>
+                  {mDay.hasTasks && <span className="month-task-dot" />}
+                </button>
+              )
+            )}
+          </div>
         </div>
       )}
 
+      {/* Overlay de detalle de tarea */}
       {activeTask && (
         <TaskOverlay
           task={activeTask}

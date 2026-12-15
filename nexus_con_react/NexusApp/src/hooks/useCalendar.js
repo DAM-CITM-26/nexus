@@ -1,7 +1,12 @@
 // src/hooks/useCalendar.js
 import { useState, useMemo, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getDayHours, getWeekDaysFromDate, getMonthMatrix } from '../utils/calendarApi';
+import {
+  getDayHours,
+  getWeekDaysFromDate,
+  getMonthMatrix,
+  WEEKDAY_HEADERS,
+} from '../utils/calendarApi';
 
 const HOUR_HEIGHT = 48;
 
@@ -42,7 +47,6 @@ export function useCalendar({ tasks = [], festivos = [] }) {
     [festivos, date]
   );
 
-  // Columnas precalculadas con sus tareas posicionadas (topPx, heightPx) y festivo
   const gridColumns = useMemo(() => {
     const baseCols =
       view === 'diario'
@@ -70,18 +74,20 @@ export function useCalendar({ tasks = [], festivos = [] }) {
     });
   }, [view, weekDays, date, tasks, festivos, startHourOffset]);
 
-  // Celdas precalculadas para la vista Mensual
   const monthDays = useMemo(() => {
     const [y, m] = date.split('-').map(Number);
-    return getMonthMatrix(y, m - 1).map((mDay) => ({
-      ...mDay,
-      isSelected: mDay.isoDate === date,
-      holiday: festivos.find((f) => f.isoDate === mDay.isoDate) || null,
-      hasTasks: tasks.some((t) => t.isoDate === mDay.isoDate),
-    }));
+    return getMonthMatrix(y, m - 1).map((cell) => {
+      if (cell.isEmpty) return cell;
+
+      return {
+        ...cell,
+        isSelected: cell.isoDate === date,
+        holiday: festivos.find((f) => f.isoDate === cell.isoDate) || null,
+        hasTasks: tasks.some((t) => t.isoDate === cell.isoDate),
+      };
+    });
   }, [date, tasks, festivos]);
 
-  // Acciones de navegación
   const handleSelectView = useCallback(
     (newView) => navigate(`/calendar/${newView}/${date}`),
     [navigate, date]
@@ -96,7 +102,10 @@ export function useCalendar({ tasks = [], festivos = [] }) {
     (daysOffset) => {
       const current = new Date(`${date}T12:00:00`);
       current.setDate(current.getDate() + daysOffset);
-      navigate(`/calendar/${view}/${current.toISOString().split('T')[0]}`);
+      const yyyy = current.getFullYear();
+      const mm = String(current.getMonth() + 1).padStart(2, '0');
+      const dd = String(current.getDate()).padStart(2, '0');
+      navigate(`/calendar/${view}/${yyyy}-${mm}-${dd}`);
     },
     [navigate, view, date]
   );
@@ -105,7 +114,10 @@ export function useCalendar({ tasks = [], festivos = [] }) {
     (monthsOffset) => {
       const [y, m] = date.split('-').map(Number);
       const nextDate = new Date(y, m - 1 + monthsOffset, 1, 12);
-      navigate(`/calendar/${view}/${nextDate.toISOString().split('T')[0]}`);
+      const yyyy = nextDate.getFullYear();
+      const mm = String(nextDate.getMonth() + 1).padStart(2, '0');
+      const dd = String(nextDate.getDate()).padStart(2, '0');
+      navigate(`/calendar/${view}/${yyyy}-${mm}-${dd}`);
     },
     [navigate, view, date]
   );
@@ -136,6 +148,7 @@ export function useCalendar({ tasks = [], festivos = [] }) {
     hourHeight: HOUR_HEIGHT,
     gridColumns,
     monthDays,
+    weekdayHeaders: WEEKDAY_HEADERS,
     festivoHoy,
     activeTask,
     setActiveTaskId,
@@ -149,59 +162,6 @@ export function useCalendar({ tasks = [], festivos = [] }) {
   };
 }
 
-// Hook específico para el widget semanal de HomePage
-export function useWeeklyWidget({ tasks = [], festivos = [] }) {
-  return useMemo(() => {
-    const today = new Date();
-    const rawMonthYear = new Intl.DateTimeFormat('es-ES', {
-      month: 'long',
-      year: 'numeric',
-    }).format(today);
-    const title = rawMonthYear.charAt(0).toUpperCase() + rawMonthYear.slice(1);
-
-    const dayOfWeek = today.getDay();
-    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-    const monday = new Date(today);
-    monday.setDate(today.getDate() + diffToMonday);
-
-    const dayFormatter = new Intl.DateTimeFormat('es-ES', { weekday: 'short' });
-
-    const days = Array.from({ length: 7 }, (_, i) => {
-      const current = new Date(monday);
-      current.setDate(monday.getDate() + i);
-
-      const yyyy = current.getFullYear();
-      const mm = String(current.getMonth() + 1).padStart(2, '0');
-      const dd = String(current.getDate()).padStart(2, '0');
-      const isoDate = `${yyyy}-${mm}-${dd}`;
-
-      const dayTasks = tasks.filter((t) => t.isoDate === isoDate);
-      const dayHoliday = festivos.find((f) => f.isoDate === isoDate);
-      const firstTask = dayTasks[0];
-
-      const rawWeekday = dayFormatter.format(current).replace('.', '');
-      const dayLabel = rawWeekday.charAt(0).toUpperCase() + rawWeekday.slice(1);
-
-      let dotColor = null;
-      if (dayHoliday) dotColor = '#d97706';
-      else if (firstTask) dotColor = PRIORITY_COLORS[firstTask.priority] || '#d99b4e';
-
-      return {
-        isoDate,
-        day: dayLabel,
-        date: current.getDate(),
-        isToday: current.toDateString() === today.toDateString(),
-        hasEvent: dayTasks.length > 0 || Boolean(dayHoliday),
-        dotColor,
-        holidayTitle: dayHoliday ? dayHoliday.title : null,
-      };
-    });
-
-    return { title, days };
-  }, [tasks, festivos]);
-}
-
-// Calculos de weekNavigatorStrip
 export function useWeekNavigator({
   currentView = 'semanal',
   weekDays = [],
@@ -252,4 +212,55 @@ export function useWeekNavigator({
       handleNext,
     };
   }, [currentView, weekDays, selectedIsoDate, tasks, festivos, onShiftWeek, onShiftMonth]);
+}
+
+export function useWeeklyWidget({ tasks = [], festivos = [] }) {
+  return useMemo(() => {
+    const today = new Date();
+    const rawMonthYear = new Intl.DateTimeFormat('es-ES', {
+      month: 'long',
+      year: 'numeric',
+    }).format(today);
+    const title = rawMonthYear.charAt(0).toUpperCase() + rawMonthYear.slice(1);
+
+    const dayOfWeek = today.getDay();
+    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const monday = new Date(today);
+    monday.setDate(today.getDate() + diffToMonday);
+
+    const dayFormatter = new Intl.DateTimeFormat('es-ES', { weekday: 'short' });
+
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const current = new Date(monday);
+      current.setDate(monday.getDate() + i);
+
+      const yyyy = current.getFullYear();
+      const mm = String(current.getMonth() + 1).padStart(2, '0');
+      const dd = String(current.getDate()).padStart(2, '0');
+      const isoDate = `${yyyy}-${mm}-${dd}`;
+
+      const dayTasks = tasks.filter((t) => t.isoDate === isoDate);
+      const dayHoliday = festivos.find((f) => f.isoDate === isoDate);
+      const firstTask = dayTasks[0];
+
+      const rawWeekday = dayFormatter.format(current).replace('.', '');
+      const dayLabel = rawWeekday.charAt(0).toUpperCase() + rawWeekday.slice(1);
+
+      let dotColor = null;
+      if (dayHoliday) dotColor = '#d97706';
+      else if (firstTask) dotColor = PRIORITY_COLORS[firstTask.priority] || '#d99b4e';
+
+      return {
+        isoDate,
+        day: dayLabel,
+        date: current.getDate(),
+        isToday: current.toDateString() === today.toDateString(),
+        hasEvent: dayTasks.length > 0 || Boolean(dayHoliday),
+        dotColor,
+        holidayTitle: dayHoliday ? dayHoliday.title : null,
+      };
+    });
+
+    return { title, days };
+  }, [tasks, festivos]);
 }

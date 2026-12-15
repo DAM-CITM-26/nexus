@@ -12,6 +12,7 @@ import HomePage from './pages/HomePage';
 import NewTaskPage from './pages/NewTaskPage';
 import EditTaskPage from './pages/EditTaskPage';
 import CalendarPage from './pages/CalendarPage';
+import ProgressPage from './pages/ProgressPage';
 import NoEncontrada from './pages/noPageFound';
 import { TasksProvider, useTasksContext } from './context/TasksContext';
 import { useFestivos } from './hooks/useFestivos';
@@ -110,7 +111,14 @@ function AppContent() {
         />
 
         {/* Pantalla de progreso */}
-        <Route path="/progress" element={<div>Pantalla de Progreso</div>} />
+        <Route path="/progress" 
+          element={
+     
+            <ProgressPage
+              tasks={tasks}
+            />
+          } 
+        />
 
         {/* Ruta comodín 404 */}
         <Route

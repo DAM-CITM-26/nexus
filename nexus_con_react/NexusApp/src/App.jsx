@@ -111,12 +111,9 @@ function AppContent() {
         />
 
         {/* Pantalla de progreso */}
-        <Route path="/progress" 
-          element={
-     
-            <ProgressPage
-              tasks={tasks}
-            />
+        <Route 
+          path="/progress" 
+          element={ <ProgressPage/>
           } 
         />
 

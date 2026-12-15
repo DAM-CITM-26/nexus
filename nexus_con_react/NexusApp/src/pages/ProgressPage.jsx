@@ -6,6 +6,7 @@ import BottomNav from '../components/BottomNav';
 import ProgressViewTabs from '../components/ProgressViewTabs';
 import ProgressBarChart from '../components/ProgressBarChart';
 import TaskStatusAccordion from '../components/TaskStatusAccordion';
+import { useTasksContext } from '../context/TasksContext';
 import { useCalendar } from '../hooks/useCalendar';
 import {
   buildProgress,
@@ -15,10 +16,13 @@ import {
   groupByStatus,
 } from '../utils/progressData';
 
-export default function ProgressPage({ tasks = [] }) {
+export default function ProgressPage() {
+  // Igual que CalendarPage: las tareas vienen del contexto, no por props
+  const { tasks } = useTasksContext();
+
   // useCalendar solo se usa para navegar con el BottomNav (goToTab).
   // Su "view" es la del calendario, así que NO se usa aquí.
-  const { goToTab } = useCalendar({ tasks });
+  const { goToTab } = useCalendar({ tasks, festivos: [] });
 
   // Vista propia del progreso: 'anual' | 'mensual' | 'semanal' | 'diario'
   const [view, setView] = useState('semanal');

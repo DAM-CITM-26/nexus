@@ -37,23 +37,22 @@ export default function Header({ onOpenSettings, onToggleTheme }) {
         </button>
       </header>
 
-      {/* Mensaje flotante de confirmación tras descargar */}
       {exportMessage && (
         <div
           style={{
             position: 'fixed',
-            top: '74px',
+            top: '80px',
             left: '50%',
             transform: 'translateX(-50%)',
-            zIndex: 100,
+            zIndex: 9999,
             backgroundColor: '#fef3c7',
             color: '#78350f',
-            border: '1.5px solid #d99b4e',
+            border: '2px solid #d99b4e',
             borderRadius: '999px',
-            padding: '8px 16px',
-            fontSize: '0.82rem',
+            padding: '10px 18px',
+            fontSize: '0.85rem',
             fontWeight: 700,
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.12)',
+            boxShadow: '0 6px 16px rgba(0, 0, 0, 0.2)',
             whiteSpace: 'nowrap',
           }}
         >

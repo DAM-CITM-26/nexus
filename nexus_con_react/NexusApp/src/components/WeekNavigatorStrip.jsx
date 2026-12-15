@@ -28,10 +28,10 @@ export default function WeekNavigatorStrip({
     <div className="week-navigator-wrapper">
       <div className="week-month-header">
         <button type="button" onClick={handlePrev} aria-label="Anterior">
-          <Icon name="arrowLeft" size={16} />
+          <Icon name="arrowLeft" aria-label="semana anterior" size={16} />
         </button>
         <span className="current-month-title">{headerTitle}</span>
-        <button type="button" onClick={handleNext} aria-label="Siguiente">
+        <button type="button" onClick={handleNext} aria-label="siguiente semana">
           <Icon name="arrow" size={16} />
         </button>
       </div>

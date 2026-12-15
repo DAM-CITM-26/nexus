@@ -49,7 +49,7 @@ export default function CalendarWidget({
             </div>
           </div>
         ))}
-        <button type="button" className="settings-btn">
+        <button type="button" aria-label="navegación a pestaña calendario" className="settings-btn">
           <Icon name="arrow" />
         </button>
       </div>

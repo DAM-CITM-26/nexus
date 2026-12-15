@@ -1,4 +1,3 @@
-// src/pages/ProgressPage.jsx
 import { useMemo, useState } from 'react';
 import './ProgressPage.css';
 import Header from '../components/Header';

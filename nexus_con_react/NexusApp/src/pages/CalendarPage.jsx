@@ -1,4 +1,3 @@
-// src/pages/CalendarPage.jsx
 import { useEffect } from 'react';
 import './CalendarPages.css';
 import Header from '../components/Header';

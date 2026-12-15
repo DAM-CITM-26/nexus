@@ -1,4 +1,3 @@
-// src/App.jsx
 import { useState } from 'react';
 import {
   HashRouter,
@@ -15,7 +14,7 @@ import CalendarPage from './pages/CalendarPage';
 import ProgressPage from './pages/ProgressPage';
 import SearchPage from './pages/SearchPage';
 import SettingsPage from './pages/SettingsPage';
-import NoEncontrada from './pages/noPageFound';
+import NoPageFound from './pages/NoPageFound';
 import { TasksProvider, useTasksContext } from './context/TasksContext';
 import { useFestivos } from './hooks/useFestivos';
 import './App.css';
@@ -132,7 +131,7 @@ function AppContent() {
         {/* Ruta comodín 404 */}
         <Route
           path="*"
-          element={<NoEncontrada onNavigate={handleNavigate} />}
+          element={<NoPageFound onNavigate={handleNavigate} />}
         />
       </Routes>
     </main>

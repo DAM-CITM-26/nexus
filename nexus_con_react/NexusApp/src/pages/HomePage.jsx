@@ -1,4 +1,3 @@
-// src/pages/HomePage.jsx
 import { useState } from 'react';
 import Header from '../components/Header';
 import CalendarWidget from '../components/CalendarWidget';

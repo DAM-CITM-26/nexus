@@ -1,4 +1,3 @@
-// src/pages/SettingsPage.jsx
 import './SettingsPage.css';
 import Header from '../components/Header';
 import BottomNav from '../components/BottomNav';

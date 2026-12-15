@@ -1,4 +1,3 @@
-// src/components/Header.jsx
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from './Icon';

@@ -200,3 +200,56 @@ export function useWeeklyWidget({ tasks = [], festivos = [] }) {
     return { title, days };
   }, [tasks, festivos]);
 }
+
+// Calculos de weekNavigatorStrip
+export function useWeekNavigator({
+  currentView = 'semanal',
+  weekDays = [],
+  selectedIsoDate,
+  tasks = [],
+  festivos = [],
+  onShiftWeek,
+  onShiftMonth,
+}) {
+  return useMemo(() => {
+    const isMonthly = currentView === 'mensual';
+
+    const activeDate = selectedIsoDate
+      ? new Date(`${selectedIsoDate}T12:00:00`)
+      : new Date();
+
+    const headerTitle = isMonthly
+      ? `${activeDate.toLocaleDateString('es-ES', { month: 'long' })} ${activeDate.getFullYear()}`
+      : `${weekDays[0]?.monthName || ''} ${weekDays[0]?.year || ''}`;
+
+    const handlePrev = () => {
+      if (isMonthly && onShiftMonth) onShiftMonth(-1);
+      else onShiftWeek?.(-7);
+    };
+
+    const handleNext = () => {
+      if (isMonthly && onShiftMonth) onShiftMonth(1);
+      else onShiftWeek?.(7);
+    };
+
+    const stripDays = weekDays.map((day) => {
+      const dayHasTasks = tasks.some((t) => t.isoDate === day.isoDate);
+      const dayHoliday = festivos.find((f) => f.isoDate === day.isoDate) || null;
+
+      return {
+        ...day,
+        isSelected: day.isoDate === selectedIsoDate,
+        hasEvents: dayHasTasks || Boolean(dayHoliday),
+        holidayTitle: dayHoliday ? dayHoliday.title : null,
+      };
+    });
+
+    return {
+      isMonthly,
+      headerTitle,
+      stripDays,
+      handlePrev,
+      handleNext,
+    };
+  }, [currentView, weekDays, selectedIsoDate, tasks, festivos, onShiftWeek, onShiftMonth]);
+}

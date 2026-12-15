@@ -11,7 +11,7 @@ export default function ConfOverlay({
 
   return (
     <div className="overlay-conf">
-      <button className="overlay-row-conf" onClick={onClose}> 
+      <button className="overlay-row-conf" aria-label="cerrar" onClick={onClose}> 
         <Icon name="close" size={20} />
       </button>
       <div className="overlay-row-conf">

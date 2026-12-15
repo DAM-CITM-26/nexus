@@ -790,47 +790,124 @@ button.overlay-row-conf{
 }
 
 /* =========================================================
-   FESTIVOS EN SCHEDULE TIME GRID (SEMANAL / DIARIO) Y MES
+   FESTIVOS CON PALETA DE ESTILOS (SIN DESBORDAMIENTOS)
    ========================================================= */
-.day-events-column.is-holiday-column {
-  background-color: rgba(243, 232, 255, 0.45);
-  border-left: 1px dashed #c084fc;
-  border-right: 1px dashed #c084fc;
+
+/* 1. Widget Semanal en HomePage: círculo resaltado + punto terracota */
+.day-column.is-holiday .day-circle {
+  background-color: var(--color-secundario-claro, #fbd39d);
+  border: 2px solid #d97706;
+  color: #78350f;
+  font-weight: 700;
 }
 
+/* Ocultamos el mini-texto en HomePage para no apretar los 7 círculos */
+.holiday-mini-tag {
+  display: none;
+}
+
+/* 2. Banner informativo cuando el día seleccionado (en Semana o Día) es festivo */
+.holiday-banner {
+  margin: 4px 16px 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background-color: var(--color-primario-claro, #fcf6ea);
+  border: 1.5px solid var(--color-secundario-claro, #fbd39d);
+  color: #78350f;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+/* 3. Columna de la semana pintada suavemente (sin texto apretado) */
+.day-events-column.is-holiday-column {
+  background-color: rgba(251, 211, 157, 0.28);
+  border-left: 1px dashed #e0a96d;
+  border-right: 1px dashed #e0a96d;
+}
+
+/* Etiqueta dentro de la rejilla (solo visible en vista DIARIA) */
 .grid-holiday-pill {
   position: sticky;
-  top: 2px;
+  top: 4px;
   z-index: 4;
-  margin: 2px;
-  padding: 2px 4px;
-  border-radius: 6px;
-  background-color: #f3e8ff;
-  border: 1px solid #d8b4fe;
-  color: #6b21a8;
-  font-size: 0.62rem;
+  margin: 4px 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background-color: var(--color-primario-claro, #fcf6ea);
+  border: 1.5px solid #e0a96d;
+  color: #78350f;
+  font-size: 0.82rem;
   font-weight: 700;
   text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+/* 4. Vista Mensual: celdas cuadradas uniformes que caben en toda la pantalla */
+.month-grid-container {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  padding: 8px 16px;
+}
+
+.month-cell {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 12px;
+  border: 1px solid #ececec;
+  background-color: var(--color-fondo-claro, #ffffff);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #333;
+  cursor: pointer;
+  padding: 0;
 }
 
 .month-cell.is-holiday {
-  background-color: #f3e8ff;
-  border: 1.5px solid #a855f7;
-  color: #581c87;
+  background-color: var(--color-secundario-claro, #fbd39d);
+  border: 1.5px solid #d97706;
+  color: #78350f;
+  font-weight: 700;
 }
 
-.month-holiday-label {
-  display: block;
-  font-size: 0.6rem;
-  font-weight: 600;
-  color: #7e22ce;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
+.month-cell.is-selected {
+  outline: 2px solid #1c355e;
+  outline-offset: 1px;
+}
+
+.month-task-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: #1672ec;
+}
+
+.week-strip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.week-day-slot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.week-day-slot > * {
+  width: 100%;
+}
+
+.week-day-slot.is-holiday-slot .day-pill {
+  background-color: var(--color-secundario-claro, #fbd39d);
+  border: 1.5px solid #d97706;
+  color: #78350f;
 }
 
 /* =========================================================

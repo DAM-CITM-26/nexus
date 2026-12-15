@@ -1,6 +1,5 @@
 // src/pages/EditTaskPage.jsx
-import { useState } from 'react';
-import Header from '../components/header';
+import Header from '../components/Header';
 import BottomNav from '../components/BottomNav';
 import TextInput from '../components/TextInput';
 import StatusBadge from '../components/StatusBadge';
@@ -10,221 +9,74 @@ import ReminderPanel from '../components/ReminderPanel';
 import WheelColumn from '../components/WheelColumn';
 import NoEncontrada from './noPageFound';
 import { NO_EXISTE } from '../utils/tasksAPI';
-
-const MONTHS = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-];
-const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1));
-const YEARS = ['2024', '2025', '2026', '2027', '2028', '2029', '2030'];
-const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 1));
-const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
-const PERIODS = ['AM', 'PM'];
-
-function buildIsoDate(year, monthName, day) {
-  const monthIndex = MONTHS.indexOf(monthName) + 1;
-  const mm = String(monthIndex > 0 ? monthIndex : 1).padStart(2, '0');
-  const dd = String(day).padStart(2, '0');
-  return `${year}-${mm}-${dd}`;
-}
-
-function parseDeadline(timeStr = '11:30 AM') {
-  const match = timeStr.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  if (!match) return { hour: '11', minute: '30', period: 'AM' };
-  return {
-    hour: String(Number(match[1])),
-    minute: match[2],
-    period: match[3].toUpperCase(),
-  };
-}
+import { useTaskForm } from '../hooks/useTaskForm';
 
 export default function EditTaskPage({ task, error, onNavigate, onUpdateTask }) {
-  // Si el ID de la URL no existeix, mostrem la pàgina 404
+  const { fields, options, handleSubmit } = useTaskForm({
+    initialTask: task,
+    onSubmitTask: onUpdateTask,
+    onNavigate,
+  });
+
   if (error === NO_EXISTE || !task) {
     return <NoEncontrada onNavigate={onNavigate} />;
   }
-
-  const parsedTime = parseDeadline(task.deadline);
-  const initialDate = task.date || { day: '13', month: 'Noviembre', year: '2026' };
-
-  const [title, setTitle] = useState(task.title || '');
-  const [description, setDescription] = useState(
-    task.description === 'Sin descripción' ? '' : task.description || ''
-  );
-  const [location, setLocation] = useState(
-    task.location === 'Sin ubicación' ? '' : task.location || ''
-  );
-
-  const [status, setStatus] = useState(task.status || 'pendiente');
-  const [priority, setPriority] = useState(task.priority || 'importante');
-
-  const [hasNotification, setHasNotification] = useState(Boolean(task.hasNotification));
-  const [reminderTime, setReminderTime] = useState(
-    task.reminderConfig?.reminderTime || '30 minutos antes'
-  );
-  const [repeat, setRepeat] = useState(
-    task.reminderConfig?.repeat || 'Una sola vez'
-  );
-
-  const [month, setMonth] = useState(initialDate.month);
-  const [day, setDay] = useState(String(initialDate.day));
-  const [year, setYear] = useState(String(initialDate.year));
-
-  const [hour, setHour] = useState(parsedTime.hour);
-  const [minute, setMinute] = useState(parsedTime.minute);
-  const [period, setPeriod] = useState(parsedTime.period);
-
-  const cycleStatus = () => {
-    const order = ['pendiente', 'en_proceso', 'hecho'];
-    const next = order[(order.indexOf(status) + 1) % order.length];
-    setStatus(next);
-  };
-
-  const cyclePriority = () => {
-    const order = ['importante', 'no_urgente', 'descartable'];
-    const next = order[(order.indexOf(priority) + 1) % order.length];
-    setPriority(next);
-  };
-
-  const handleSaveChanges = (e) => {
-    e.preventDefault();
-    if (!title.trim()) {
-      alert('El título no puede quedar vacío.');
-      return;
-    }
-
-    const formattedTime = `${hour}:${minute} ${period}`;
-    const updatedTask = {
-      ...task,
-      title: title.trim(),
-      description: description.trim() || 'Sin descripción',
-      location: location.trim() || 'Sin ubicación',
-      status,
-      priority,
-      deadline: formattedTime,
-      eventTime: `${day} ${month} ${year} · ${formattedTime}`,
-      date: { day, month, year },
-      isoDate: buildIsoDate(year, month, day),
-      hasNotification,
-      reminderConfig: hasNotification ? { reminderTime, repeat } : null,
-    };
-
-    onUpdateTask(updatedTask);
-    onNavigate('home');
-  };
 
   return (
     <div className="new-task-page">
       <Header />
 
-      <form className="new-task-form" onSubmit={handleSaveChanges}>
+      <form className="new-task-form" onSubmit={handleSubmit}>
         <div className="save-btn-container">
           <button type="submit" className="save-event-btn">
             Guardar cambios
           </button>
         </div>
 
-        <TextInput
-          variant="title"
-          value={title}
-          onChange={setTitle}
-          placeholder="Título"
-        />
-
-        <TextInput
-          variant="default"
-          value={description}
-          onChange={setDescription}
-          placeholder="Descripción"
-        />
+        <TextInput variant="title" value={fields.title} onChange={fields.setTitle} placeholder="Título" />
+        <TextInput variant="default" value={fields.description} onChange={fields.setDescription} placeholder="Descripción" />
 
         <div className="badges-location-row">
-          <StatusBadge status={status} onChangeStatus={cycleStatus} />
-          <PriorityBadge priority={priority} onChangePriority={cyclePriority} />
+          <StatusBadge status={fields.status} onChangeStatus={fields.cycleStatus} />
+          <PriorityBadge priority={fields.priority} onChangePriority={fields.cyclePriority} />
           <div className="location-input-box">
-            <TextInput
-              variant="pill"
-              value={location}
-              onChange={setLocation}
-              placeholder="Ubicació"
-            />
+            <TextInput variant="pill" value={fields.location} onChange={fields.setLocation} placeholder="Ubicación" />
           </div>
         </div>
 
         <div className="reminder-section">
-          <ToggleSwitch
-            checked={hasNotification}
-            onChange={setHasNotification}
-            label="Recordatorio"
-          />
-
-          {hasNotification && (
+          <ToggleSwitch checked={fields.hasNotification} onChange={fields.setHasNotification} label="Recordatorio" />
+          {fields.hasNotification && (
             <ReminderPanel
-              reminderTime={reminderTime}
-              onChangeReminderTime={setReminderTime}
-              repeat={repeat}
-              onChangeRepeat={setRepeat}
+              reminderTime={fields.reminderTime}
+              onChangeReminderTime={fields.setReminderTime}
+              repeat={fields.repeat}
+              onChangeRepeat={fields.setRepeat}
             />
           )}
         </div>
 
         <div className="date-dial-group">
           <div className="dial-col-month">
-            <WheelColumn
-              options={MONTHS}
-              value={month}
-              onChange={setMonth}
-              variant="peach"
-              visibleRows={5}
-            />
+            <WheelColumn options={options.MONTHS} value={fields.month} onChange={fields.setMonth} variant="peach" visibleRows={5} />
           </div>
           <div className="dial-col-small">
-            <WheelColumn
-              options={DAYS}
-              value={day}
-              onChange={setDay}
-              variant="gray"
-              visibleRows={5}
-            />
+            <WheelColumn options={options.DAYS} value={fields.day} onChange={fields.setDay} variant="gray" visibleRows={5} />
           </div>
           <div className="dial-col-medium">
-            <WheelColumn
-              options={YEARS}
-              value={year}
-              onChange={setYear}
-              variant="gray"
-              visibleRows={5}
-            />
+            <WheelColumn options={options.YEARS} value={fields.year} onChange={fields.setYear} variant="gray" visibleRows={5} />
           </div>
         </div>
 
         <div className="time-dial-group">
           <div className="dial-col-small">
-            <WheelColumn
-              options={HOURS}
-              value={hour}
-              onChange={setHour}
-              variant="gray"
-              visibleRows={5}
-            />
+            <WheelColumn options={options.HOURS} value={fields.hour} onChange={fields.setHour} variant="gray" visibleRows={5} />
           </div>
           <div className="dial-col-small">
-            <WheelColumn
-              options={MINUTES}
-              value={minute}
-              onChange={setMinute}
-              variant="gray"
-              visibleRows={5}
-            />
+            <WheelColumn options={options.MINUTES} value={fields.minute} onChange={fields.setMinute} variant="gray" visibleRows={5} />
           </div>
           <div className="dial-col-small">
-            <WheelColumn
-              options={PERIODS}
-              value={period}
-              onChange={setPeriod}
-              variant="gray"
-              visibleRows={3}
-            />
+            <WheelColumn options={options.PERIODS} value={fields.period} onChange={fields.setPeriod} variant="gray" visibleRows={3} />
           </div>
         </div>
       </form>

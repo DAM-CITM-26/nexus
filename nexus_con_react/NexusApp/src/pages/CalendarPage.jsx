@@ -1,14 +1,13 @@
+// src/pages/CalendarPage.jsx
+import { useEffect } from 'react';
 import './CalendarPages.css';
-
-import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import BottomNav from '../components/BottomNav';
 import TaskOverlay from '../components/TaskOverlay';
 import CalendarViewTabs from '../components/CalendarViewTabs';
 import WeekNavigatorStrip from '../components/WeekNavigatorStrip';
 import ScheduleTimeGrid from '../components/ScheduleTimeGrid';
-import { getDayHours, getWeekDaysFromDate, getMonthMatrix } from '../utils/calendarApi';
+import { useCalendar } from '../hooks/useCalendar';
 import { COMUNIDADES_ES } from '../data/api';
 
 export default function CalendarPage({
@@ -19,46 +18,44 @@ export default function CalendarPage({
   onReintentarFestivos,
   region = 'ES-CT',
   onChangeRegion,
+  onChangeYear,
   onCycleStatus,
   onCyclePriority,
 }) {
-  const { view = 'semanal', date = '2026-12-14' } = useParams();
-  const navigate = useNavigate();
+  const {
+    view,
+    date,
+    weekDays,
+    hours,
+    hourHeight,
+    gridColumns,
+    monthDays,
+    weekdayHeaders,
+    festivoHoy,
+    activeTask,
+    setActiveTaskId,
+    handleSelectView,
+    handleSelectDate,
+    handleShiftWeek,
+    handleShiftMonth,
+    goToDayView,
+    goToEditTask,
+    goToTab,
+  } = useCalendar({ tasks, festivos });
 
-  const [activeTaskId, setActiveTaskId] = useState(null);
-  const activeTask = tasks.find((t) => t.id === activeTaskId) || null;
-
-  // Cálculos de fechas y horas
-  const weekDays = getWeekDaysFromDate(date);
-  const hours = getDayHours(0, 23); // 24 horas completas
-  const festivoHoy = festivos.find((f) => f.isoDate === date);
-
-  // Navegación entre vistas y fechas
-  const handleSelectView = (newView) => {
-    navigate(`/calendar/${newView}/${date}`);
-  };
-
-  const handleSelectDate = (newIsoDate) => {
-    navigate(`/calendar/${view}/${newIsoDate}`);
-  };
-
-  const handleShiftWeek = (daysOffset) => {
-    const current = new Date(`${date}T12:00:00`);
-    current.setDate(current.getDate() + daysOffset);
-    const nextIso = current.toISOString().split('T')[0];
-    navigate(`/calendar/${view}/${nextIso}`);
-  };
-
-  const visibleColumns =
-    view === 'diario'
-      ? weekDays.filter((d) => d.isoDate === date)
-      : weekDays;
+  // Actualiza el año de useFestivos automáticamente al navegar a 2027, 2025, etc.
+  useEffect(() => {
+    const activeYear = Number(date.split('-')[0]);
+    if (activeYear && onChangeYear) {
+      onChangeYear(activeYear);
+    }
+  }, [date, onChangeYear]);
 
   return (
     <div className="calendar-page">
       <Header />
 
-      {/* Barra superior: Selector de Comunidad Autónoma + Estado de la API */}
+      {/* Selector de Comunidad Autónoma + Estado de la API */}
       <div className="calendar-controls-bar">
         <select
           className="region-select"
@@ -83,66 +80,68 @@ export default function CalendarPage({
       {/* Pestañas: Mensual | Semanal | Diario */}
       <CalendarViewTabs currentView={view} onSelectView={handleSelectView} />
 
-      {/* Tira navegable de días de la semana */}
+      {/* Tira navegable de semana o cabecera de mes */}
       <WeekNavigatorStrip
+        currentView={view}
         weekDays={weekDays}
         selectedIsoDate={date}
         tasks={tasks}
         festivos={festivos}
         onSelectDate={handleSelectDate}
         onShiftWeek={handleShiftWeek}
+        onShiftMonth={handleShiftMonth}
       />
 
-      {/* Banner destacado si el día activo es festivo */}
+      {/* Banner con el nombre del festivo al seleccionar ese día */}
       {festivoHoy && (
         <div className="holiday-banner">
           🎉 Festivo: <strong>{festivoHoy.title}</strong>
         </div>
       )}
 
-      {/* VISTA SEMANAL O DIARIA: Cuadrícula horaria con festivos pintados */}
+      {/* VISTA SEMANAL O DIARIA */}
       {(view === 'semanal' || view === 'diario') && (
         <ScheduleTimeGrid
           hours={hours}
-          columns={visibleColumns}
+          hourHeight={hourHeight}
+          columns={gridColumns}
           selectedIsoDate={date}
-          tasks={tasks}
-          festivos={festivos}
           onSelectTask={setActiveTaskId}
           onCycleStatus={onCycleStatus}
         />
       )}
 
-      {/* VISTA MENSUAL: Cuadrícula de días con festivos y contador de tareas */}
+      {/* VISTA MENSUAL: Cabecera L-D + celdas alineadas al día real del mes */}
       {view === 'mensual' && (
-        <div className="month-grid-container">
-          {getMonthMatrix(
-            Number(date.split('-')[0]),
-            Number(date.split('-')[1]) - 1
-          ).map((mDay) => {
-            const festivoMes = festivos.find((f) => f.isoDate === mDay.isoDate);
-            const tareasMes = tasks.filter((t) => t.isoDate === mDay.isoDate);
+        <div className="month-view-wrapper">
+          <div className="month-weekdays-header">
+            {weekdayHeaders.map((dayName) => (
+              <span key={dayName} className="month-weekday-label">
+                {dayName}
+              </span>
+            ))}
+          </div>
 
-            return (
-              <button
-                key={mDay.isoDate}
-                type="button"
-                title={festivoMes ? festivoMes.title : ''}
-                className={`month-cell ${mDay.isoDate === date ? 'is-selected' : ''} ${
-                  festivoMes ? 'is-holiday' : ''
-                }`}
-                onClick={() => navigate(`/calendar/diario/${mDay.isoDate}`)}
-              >
-                <span className="month-day-num">{mDay.dayNumber}</span>
-                {festivoMes && (
-                  <span className="month-holiday-label">{festivoMes.title}</span>
-                )}
-                {tareasMes.length > 0 && (
-                  <span className="month-task-dot">{tareasMes.length}</span>
-                )}
-              </button>
-            );
-          })}
+          <div className="month-grid-container">
+            {monthDays.map((mDay) =>
+              mDay.isEmpty ? (
+                <div key={mDay.id} className="month-cell-empty" />
+              ) : (
+                <button
+                  key={mDay.isoDate}
+                  type="button"
+                  title={mDay.holiday ? `Festivo: ${mDay.holiday.title}` : ''}
+                  className={`month-cell ${mDay.isSelected ? 'is-selected' : ''} ${
+                    mDay.holiday ? 'is-holiday' : ''
+                  }`}
+                  onClick={() => goToDayView(mDay.isoDate)}
+                >
+                  <span className="month-day-num">{mDay.dayNumber}</span>
+                  {mDay.hasTasks && <span className="month-task-dot" />}
+                </button>
+              )
+            )}
+          </div>
         </div>
       )}
 
@@ -151,19 +150,13 @@ export default function CalendarPage({
         <TaskOverlay
           task={activeTask}
           onClose={() => setActiveTaskId(null)}
-          onEdit={(t) => {
-            setActiveTaskId(null);
-            navigate(`/edit/${t.id}`);
-          }}
+          onEdit={goToEditTask}
           onChangeStatus={onCycleStatus}
           onChangePriority={onCyclePriority}
         />
       )}
 
-      <BottomNav
-        activeTab="calendar"
-        onNavigate={(tab) => navigate(`/${tab === 'home' ? '' : tab}`)}
-      />
+      <BottomNav activeTab="calendar" onNavigate={goToTab} />
     </div>
   );
 }

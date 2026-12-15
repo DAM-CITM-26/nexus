@@ -1,42 +1,60 @@
+// src/components/WeekNavigatorStrip.jsx
 import DayPill from './atoms/DayPill';
 import Icon from './Icon';
+import { useWeekNavigator } from '../hooks/useCalendar';
 
 export default function WeekNavigatorStrip({
-  weekDays,
+  currentView = 'semanal',
+  weekDays = [],
   selectedIsoDate,
-  tasks,
+  tasks = [],
+  festivos = [],
   onSelectDate,
   onShiftWeek,
+  onShiftMonth,
 }) {
+  const { isMonthly, headerTitle, stripDays, handlePrev, handleNext } =
+    useWeekNavigator({
+      currentView,
+      weekDays,
+      selectedIsoDate,
+      tasks,
+      festivos,
+      onShiftWeek,
+      onShiftMonth,
+    });
+
   return (
     <div className="week-navigator-wrapper">
       <div className="week-month-header">
-        <button type="button" onClick={() => onShiftWeek(-7)} aria-label="Semana anterior">
+        <button type="button" onClick={handlePrev} aria-label="Anterior">
           <Icon name="arrowLeft" size={16} />
         </button>
-        <span className="current-month-title">
-          {weekDays[0]?.monthName} {weekDays[0]?.year}
-        </span>
-        <button type="button" onClick={() => onShiftWeek(7)} aria-label="Semana siguiente">
+        <span className="current-month-title">{headerTitle}</span>
+        <button type="button" onClick={handleNext} aria-label="Siguiente">
           <Icon name="arrow" size={16} />
         </button>
       </div>
 
-      <div className="week-strip-row">
-        {weekDays.map((day) => {
-          const dayHasTasks = tasks.some((t) => t.isoDate === day.isoDate);
-          return (
-            <DayPill
+      {!isMonthly && (
+        <div className="week-strip-row">
+          {stripDays.map((day) => (
+            <div
               key={day.isoDate}
-              dayLabel={day.dayLabel}
-              dayNumber={day.dayNumber}
-              isSelected={day.isoDate === selectedIsoDate}
-              hasEvents={dayHasTasks}
-              onClick={() => onSelectDate(day.isoDate)}
-            />
-          );
-        })}
-      </div>
+              className={`week-day-slot ${day.holidayTitle ? 'is-holiday-slot' : ''}`}
+              title={day.holidayTitle ? `🎉 ${day.holidayTitle}` : ''}
+            >
+              <DayPill
+                dayLabel={day.dayLabel}
+                dayNumber={day.dayNumber}
+                isSelected={day.isSelected}
+                hasEvents={day.hasEvents}
+                onClick={() => onSelectDate(day.isoDate)}
+              />
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

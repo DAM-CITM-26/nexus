@@ -1,6 +1,5 @@
-/* src/pages/CalendarPage.css */
+/* src/pages/CalendarPages.css */
 
-/* src/Estilos.css */
 :root {
   /* Paleta principal */
   --color-bg-app: #fafafa;
@@ -28,7 +27,8 @@
   /* Geometría del calendario */
   --calendar-hour-height: 48px;
 }
-/*Header siempre esté en una capa superior al scroll */
+
+/* Header siempre en capa superior al scroll */
 .calendar-page .header-container {
   position: fixed;
   top: 0;
@@ -43,10 +43,53 @@
   flex-direction: column;
   height: 100vh;
   background-color: var(--color-bg-app);
-  padding-top: 68px;    /* <-- Empuja el contenido justo debajo del Header */
-  padding-bottom: 85px; /* Espacio para el BottomNav */
+  padding-top: 68px;
+  padding-bottom: 85px;
   box-sizing: border-box;
   overflow: hidden;
+}
+
+/* =========================================================
+   0. BARRA DE CONTROLES API (Selector de Comunidad + Estado)
+   ========================================================= */
+.calendar-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 16px 2px;
+}
+
+.region-select {
+  flex: 1;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.status-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-peach-dark);
+  background-color: var(--color-peach-soft);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.retry-btn {
+  border: 1px solid #ef4444;
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 /* =========================================================
@@ -57,7 +100,7 @@
   justify-content: space-around;
   align-items: center;
   background-color: var(--color-peach-soft);
-  margin: 8px 16px 0 16px;
+  margin: 6px 16px 0 16px;
   border-radius: var(--radius-md);
   padding: 4px;
 }
@@ -67,7 +110,7 @@
   position: relative;
   background: transparent;
   border: none;
-  padding: 10px 0;
+  padding: 8px 0;
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--color-text-primary);
@@ -95,7 +138,7 @@
    ========================================================= */
 .week-navigator-wrapper {
   background-color: var(--color-surface-muted);
-  margin: 12px 16px;
+  margin: 10px 16px 8px;
   padding: 10px 12px;
   border-radius: var(--radius-lg);
   display: flex;
@@ -133,8 +176,14 @@
   gap: 6px;
 }
 
+.week-day-slot {
+  display: flex;
+  min-width: 0;
+}
+
 /* Átomo DayPill */
 .day-pill {
+  flex: 1;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -142,7 +191,7 @@
   justify-content: center;
   gap: 4px;
   padding: 6px 2px;
-  border: none;
+  border: 1.5px solid transparent;
   border-radius: var(--radius-md);
   background-color: #dcdce0;
   color: var(--color-text-primary);
@@ -165,9 +214,17 @@
   font-weight: 700;
 }
 
-/* Día seleccionado (como el "mie 7" de tu diseño) */
+/* Día festivo en la tira semanal */
+.week-day-slot.is-holiday-slot .day-pill {
+  background-color: var(--color-peach-light);
+  border-color: var(--color-peach-dark);
+  color: #78350f;
+}
+
+/* Día seleccionado */
 .day-pill.is-selected {
   background-color: var(--color-peach-main);
+  border-color: var(--color-peach-dark);
 }
 
 .day-pill.is-selected .day-pill-label {
@@ -182,6 +239,18 @@
   height: 6px;
   border-radius: 50%;
   background-color: var(--color-peach-dark);
+}
+
+/* Banner informativo cuando el día seleccionado es festivo */
+.holiday-banner {
+  margin: 0 16px 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-peach-soft);
+  border: 1.5px solid var(--color-peach-main);
+  color: #78350f;
+  font-size: 0.84rem;
+  text-align: center;
 }
 
 /* =========================================================
@@ -217,7 +286,7 @@
   font-size: 0.72rem;
   color: var(--color-text-muted);
   text-align: center;
-  transform: translateY(-6px); /* Alinea el número con la línea superior */
+  transform: translateY(-6px);
   user-select: none;
 }
 
@@ -227,13 +296,13 @@
   background-color: var(--color-border-subtle);
 }
 
-/* Contenedor de columnas superpuestas sobre las líneas de hora */
+/* Contenedor de columnas superpuestas sobre las 24 horas completas */
 .days-columns-overlay {
   position: absolute;
   top: 0;
-  left: 24px;  /* Deja libre el ancho de .hour-label-left */
-  right: 24px; /* Deja libre el ancho de .hour-label-right */
-  bottom: 0;
+  left: 24px;
+  right: 24px;
+  height: calc(24 * var(--calendar-hour-height)); /* 1152px: cubre todas las horas al hacer scroll */
   display: flex;
   gap: 6px;
   padding: 0 4px;
@@ -243,6 +312,29 @@
   position: relative;
   flex: 1;
   height: 100%;
+}
+
+/* Columna teñida suavemente si ese día es festivo */
+.day-events-column.is-holiday-column {
+  background-color: rgba(251, 211, 157, 0.25);
+  border-left: 1px dashed var(--color-peach-dark);
+  border-right: 1px dashed var(--color-peach-dark);
+}
+
+/* Cartel fijo del festivo (solo visible en vista DIARIA) */
+.grid-holiday-pill {
+  position: sticky;
+  top: 4px;
+  z-index: 4;
+  margin: 4px 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-peach-soft);
+  border: 1.5px solid var(--color-peach-dark);
+  color: #78350f;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
 }
 
 /* Átomo EventBlock */
@@ -269,7 +361,6 @@
   transform: scale(0.97);
 }
 
-/* Bloque destacado del día activo (color melocotón) */
 .calendar-event-block.is-highlighted {
   background-color: var(--color-peach-main);
 }
@@ -283,21 +374,45 @@
   word-break: break-word;
 }
 
-/* Ajuste compacto para que el StatusBadge quepa dentro de columnas estrechas */
 .calendar-event-block .badge {
   font-size: 0.65rem;
   padding: 2px 6px;
 }
 
 /* =========================================================
-   4. VISTA MENSUAL (Cuadrícula de 7 columnas)
+   4. VISTA MENSUAL (Cabecera L-D + Cuadrícula alineada)
    ========================================================= */
+.month-view-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.month-weekdays-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  padding: 4px 16px 2px;
+  text-align: center;
+}
+
+.month-weekday-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #78350f;
+}
+
 .month-grid-container {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
-  padding: 12px 16px;
-  overflow-y: auto;
+  gap: 6px;
+  padding: 6px 16px 12px;
+}
+
+.month-cell-empty {
+  aspect-ratio: 1 / 1;
+  background: transparent;
 }
 
 .month-cell {
@@ -305,17 +420,37 @@
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
   background-color: var(--color-surface);
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 600;
   color: var(--color-text-primary);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 3px;
+  padding: 0;
   cursor: pointer;
   transition: background-color 0.2s ease;
+}
+
+/* Celda festiva en el mes */
+.month-cell.is-holiday {
+  background-color: var(--color-peach-light);
+  border: 1.5px solid var(--color-peach-dark);
+  color: #78350f;
+  font-weight: 700;
 }
 
 .month-cell.is-selected {
   background-color: var(--color-peach-main);
   border-color: var(--color-peach-dark);
+  outline: 2px solid #78350f;
+  outline-offset: 1px;
+}
+
+.month-task-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--color-peach-dark);
 }

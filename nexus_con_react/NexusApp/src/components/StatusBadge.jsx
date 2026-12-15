@@ -1,17 +1,20 @@
-//import './StatusBadge.css';
+const STATUS_LABELS = {
+  hecho: 'Hecho',
+  pendiente: 'Pendiente',
+  en_proceso: 'En proceso',
+};
 
 export default function StatusBadge({ status, onChangeStatus }) {
-  // status puede ser: 'hecho' | 'pendiente' | 'en_proceso'
   return (
-    <button 
+    <button
       type="button"
       className={`badge status-badge status-${status}`}
       onClick={(e) => {
-        e.stopPropagation(); // Evita abrir/cerrar el overlay al hacer clic en el botón
-        onChangeStatus && onChangeStatus(status);
+        e.stopPropagation();
+        onChangeStatus?.(status);
       }}
     >
-      {status === 'en_proceso' ? 'En proceso' : status}
+      {STATUS_LABELS[status] || status}
     </button>
   );
 }

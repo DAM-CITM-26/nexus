@@ -7,11 +7,11 @@ import TaskOverlay from '../components/TaskOverlay';
 import CalendarViewTabs from '../components/CalendarViewTabs';
 import WeekNavigatorStrip from '../components/WeekNavigatorStrip';
 import ScheduleTimeGrid from '../components/ScheduleTimeGrid';
+import { useTasksContext } from '../context/TasksContext';
 import { useCalendar } from '../hooks/useCalendar';
 import { COMUNIDADES_ES } from '../data/api';
 
 export default function CalendarPage({
-  tasks = [],
   festivos = [],
   cargandoFestivos = false,
   errorFestivos = null,
@@ -19,9 +19,9 @@ export default function CalendarPage({
   region = 'ES-CT',
   onChangeRegion,
   onChangeYear,
-  onCycleStatus,
-  onCyclePriority,
 }) {
+  const { tasks, cycleStatus, cyclePriority } = useTasksContext();
+
   const {
     view,
     date,
@@ -107,11 +107,11 @@ export default function CalendarPage({
           columns={gridColumns}
           selectedIsoDate={date}
           onSelectTask={setActiveTaskId}
-          onCycleStatus={onCycleStatus}
+          onCycleStatus={cycleStatus}
         />
       )}
 
-      {/* VISTA MENSUAL: Cabecera L-D + celdas alineadas al día real del mes */}
+      {/* VISTA MENSUAL */}
       {view === 'mensual' && (
         <div className="month-view-wrapper">
           <div className="month-weekdays-header">
@@ -151,8 +151,8 @@ export default function CalendarPage({
           task={activeTask}
           onClose={() => setActiveTaskId(null)}
           onEdit={goToEditTask}
-          onChangeStatus={onCycleStatus}
-          onChangePriority={onCyclePriority}
+          onChangeStatus={cycleStatus}
+          onChangePriority={cyclePriority}
         />
       )}
 

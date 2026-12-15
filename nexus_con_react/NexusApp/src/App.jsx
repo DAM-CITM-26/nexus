@@ -13,13 +13,14 @@ import NewTaskPage from './pages/NewTaskPage';
 import EditTaskPage from './pages/EditTaskPage';
 import CalendarPage from './pages/CalendarPage';
 import NoEncontrada from './pages/noPageFound';
-import { useTasks } from './hooks/useTasks';
+import { TasksProvider, useTasksContext } from './context/TasksContext';
 import { useFestivos } from './hooks/useFestivos';
 import './App.css';
 import './Estilos.css';
 
-function EditTaskRouteWrapper({ getTaskById, onNavigate, onUpdateTask }) {
+function EditTaskRouteWrapper({ onNavigate }) {
   const { id } = useParams();
+  const { getTaskById } = useTasksContext();
   const { tarea, error } = getTaskById(id);
 
   return (
@@ -27,23 +28,12 @@ function EditTaskRouteWrapper({ getTaskById, onNavigate, onUpdateTask }) {
       task={tarea}
       error={error}
       onNavigate={onNavigate}
-      onUpdateTask={onUpdateTask}
     />
   );
 }
 
 function AppContent() {
   const navigate = useNavigate();
-
-  // Estado y CRUD de tareas delegados a useTasks
-  const {
-    tasks,
-    addTask,
-    updateTask,
-    cycleStatus,
-    cyclePriority,
-    getTaskById,
-  } = useTasks();
 
   // Comunidad autónoma y año activo para la API de festivos
   const [region, setRegion] = useState('ES-CT');
@@ -75,15 +65,12 @@ function AppContent() {
           path="/"
           element={
             <HomePage
-              tasks={tasks}
               festivos={festivos}
               cargandoFestivos={cargando}
               errorFestivos={error}
               onReintentarFestivos={reintentar}
               onNavigate={handleNavigate}
               onEditTask={handleStartEdit}
-              onCycleStatus={cycleStatus}
-              onCyclePriority={cyclePriority}
             />
           }
         />
@@ -91,24 +78,13 @@ function AppContent() {
         {/* Crear nueva tarea */}
         <Route
           path="/create"
-          element={
-            <NewTaskPage
-              onNavigate={handleNavigate}
-              onAddTask={addTask}
-            />
-          }
+          element={<NewTaskPage onNavigate={handleNavigate} />}
         />
 
         {/* Editar tarea existente */}
         <Route
           path="/edit/:id"
-          element={
-            <EditTaskRouteWrapper
-              getTaskById={getTaskById}
-              onNavigate={handleNavigate}
-              onUpdateTask={updateTask}
-            />
-          }
+          element={<EditTaskRouteWrapper onNavigate={handleNavigate} />}
         />
 
         {/* Redirección automática al abrir el calendario */}
@@ -117,12 +93,11 @@ function AppContent() {
           element={<Navigate to={`/calendar/semanal/${todayIso}`} replace />}
         />
 
-        {/* Calendario completo con festivos dinámicos por año y comunidad */}
+        {/* Calendario completo */}
         <Route
           path="/calendar/:view/:date"
           element={
             <CalendarPage
-              tasks={tasks}
               festivos={festivos}
               cargandoFestivos={cargando}
               errorFestivos={error}
@@ -130,8 +105,6 @@ function AppContent() {
               region={region}
               onChangeRegion={setRegion}
               onChangeYear={setSelectedYear}
-              onCycleStatus={cycleStatus}
-              onCyclePriority={cyclePriority}
             />
           }
         />
@@ -152,7 +125,9 @@ function AppContent() {
 export default function App() {
   return (
     <HashRouter>
-      <AppContent />
+      <TasksProvider>
+        <AppContent />
+      </TasksProvider>
     </HashRouter>
   );
 }

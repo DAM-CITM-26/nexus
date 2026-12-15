@@ -1,5 +1,5 @@
 // src/components/Header.jsx
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from './Icon';
 import ConfOverlay from './ConfigurationOverlay';
@@ -13,12 +13,22 @@ export default function Header({ onOpenSettings, onToggleTheme }) {
   const { pathname } = useLocation();
   const isSearchPage = pathname === '/search';
 
+  // ---- DEPURACIÓN TEMPORAL (bórrala cuando funcione) ----
+  console.log('[Header] se está dibujando este Header, ruta:', pathname);
+  useEffect(() => {
+    const logClick = (e) => console.log('[click] el elemento tocado es:', e.target);
+    window.addEventListener('click', logClick, true);
+    return () => window.removeEventListener('click', logClick, true);
+  }, []);
+  // -------------------------------------------------------
+
   // En /search el texto vive en la URL (?q=...), así la página filtra mientras escribes
   const [searchParams, setSearchParams] = useSearchParams();
   const query = isSearchPage ? searchParams.get('q') ?? '' : '';
 
   // Tocar cualquier parte de la barra (fuera de /search) lleva a la página de búsqueda
   const goToSearch = () => {
+    console.log('[Header] toque en la barra, voy a /search'); // TEMPORAL: bórralo cuando funcione
     if (!isSearchPage) navigate('/search');
   };
 
@@ -45,10 +55,7 @@ export default function Header({ onOpenSettings, onToggleTheme }) {
         <form
           className="search-bar"
           role="search"
-          onClick={(e) => {
-            // si se toca el input, ya navega onFocus; así no se navega dos veces
-            if (e.target.tagName !== 'INPUT') goToSearch();
-          }}
+          style={{ position: 'relative' }}
           onSubmit={(e) => e.preventDefault()}
         >
           <input
@@ -57,13 +64,32 @@ export default function Header({ onOpenSettings, onToggleTheme }) {
             placeholder="Buscar..."
             value={query}
             onChange={handleChange}
-            onFocus={goToSearch}
-            readOnly={!isSearchPage} // fuera de /search la barra funciona como un botón
+            readOnly={!isSearchPage}
             autoFocus={isSearchPage}
           />
           <span className="search-icon" aria-hidden="true">
             <Icon name="lupa" />
           </span>
+
+          {/* Fuera de /search: botón transparente que cubre TODA la barra y lleva a la búsqueda */}
+          {!isSearchPage && (
+            <button
+              type="button"
+              aria-label="Abrir búsqueda"
+              onClick={goToSearch}
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                zIndex: 5,
+                background: 'transparent',
+                border: 0,
+                padding: 0,
+                cursor: 'pointer',
+              }}
+            />
+          )}
         </form>
         <button
           type="button"

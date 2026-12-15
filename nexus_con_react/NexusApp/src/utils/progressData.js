@@ -213,3 +213,42 @@ export function formatShortDate(task) {
   const [, m, d] = getTaskDate(task).split('-');
   return d && m ? `${d}/${m}` : '';
 }
+
+// ---------- ayudantes para la página de búsqueda ----------
+
+// 'hechas' | 'proceso' | 'pendientes' (misma regla que groupByStatus)
+export function getStatusKey(t) {
+  if (isDone(t)) return 'hechas';
+  if (/proceso|progress|curso|doing/.test(norm(t.status))) return 'proceso';
+  return 'pendientes';
+}
+
+// Lee la hora de la tarea en varios formatos: '20:00', '8:00 PM', '2026-12-15T20:00'
+function parseTime(t) {
+  const raw = String(t.time ?? t.hora ?? t.startTime ?? t.start_time ?? t.start ?? '');
+  const m = raw.match(/(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  let h = Number(m[1]);
+  const ap = raw.match(/\b(am|pm)\b/i);
+  if (ap) {
+    const pm = ap[1].toLowerCase() === 'pm';
+    if (pm && h < 12) h += 12;
+    if (!pm && h === 12) h = 0;
+  }
+  return { h, min: Number(m[2]) };
+}
+
+// '8:00 PM' (vacío si la tarea no tiene hora)
+export function getTaskTime(t) {
+  const p = parseTime(t);
+  if (!p) return '';
+  return `${p.h % 12 || 12}:${pad(p.min)} ${p.h >= 12 ? 'PM' : 'AM'}`;
+}
+
+// Clave para ordenar por fecha y, dentro del mismo día, por hora.
+// Las tareas sin fecha o sin hora van al final.
+export function getTaskSortKey(t) {
+  const p = parseTime(t);
+  const time = p ? `${pad(p.h)}:${pad(p.min)}` : '99:99';
+  return `${getTaskDate(t) || '9999-99-99'} ${time}`;
+}

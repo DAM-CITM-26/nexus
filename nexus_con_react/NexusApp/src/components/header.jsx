@@ -1,5 +1,6 @@
 // src/components/Header.jsx
 import { useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from './Icon';
 import ConfOverlay from './ConfigurationOverlay';
 import { useTasksContext } from '../context/TasksContext';
@@ -7,6 +8,25 @@ import { useTasksContext } from '../context/TasksContext';
 export default function Header({ onOpenSettings, onToggleTheme }) {
   const [isConfOpen, setIsConfOpen] = useState(false);
   const [exportMessage, setExportMessage] = useState('');
+  const navigate = useNavigate();
+
+  const { pathname } = useLocation();
+  const isSearchPage = pathname === '/search';
+
+  // En /search el texto vive en la URL (?q=...), así la página filtra mientras escribes
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = isSearchPage ? searchParams.get('q') ?? '' : '';
+
+  // Tocar cualquier parte de la barra (fuera de /search) lleva a la página de búsqueda
+  const goToSearch = () => {
+    if (!isSearchPage) navigate('/search');
+  };
+
+  const handleChange = (e) => {
+    const value = e.target.value;
+    setSearchParams(value ? { q: value } : {}, { replace: true });
+  };
+
   const { exportTasksToJson } = useTasksContext();
 
   const handleExport = () => {
@@ -22,12 +42,29 @@ export default function Header({ onOpenSettings, onToggleTheme }) {
     <>
       <header className="header-container">
         <div><Icon name="LogoOGR" /></div>
-        <div className="search-bar">
-          <input id="search" type="text" placeholder="Buscar..." />
-          <button type="button" className="search-icon">
+        <form
+          className="search-bar"
+          role="search"
+          onClick={(e) => {
+            // si se toca el input, ya navega onFocus; así no se navega dos veces
+            if (e.target.tagName !== 'INPUT') goToSearch();
+          }}
+          onSubmit={(e) => e.preventDefault()}
+        >
+          <input
+            id="search"
+            type="text"
+            placeholder="Buscar..."
+            value={query}
+            onChange={handleChange}
+            onFocus={goToSearch}
+            readOnly={!isSearchPage} // fuera de /search la barra funciona como un botón
+            autoFocus={isSearchPage}
+          />
+          <span className="search-icon" aria-hidden="true">
             <Icon name="lupa" />
-          </button>
-        </div>
+          </span>
+        </form>
         <button
           type="button"
           className="settings-btn"

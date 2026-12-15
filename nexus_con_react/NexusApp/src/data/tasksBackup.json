@@ -1,0 +1,16 @@
+[
+  {
+    "id": "1",
+    "title": "Reunión de Diseño",
+    "status": "pendiente",
+    "priority": "importante",
+    "deadline": "8:00 PM",
+    "eventTime": "15 Diciembre 2026 · 8:00 PM",
+    "date": { "day": "15", "month": "Diciembre", "year": "2026" },
+    "isoDate": "2026-12-15",
+    "description": "Revisión de avances del diseño de la interfaz.",
+    "location": "Oficina Central",
+    "hasNotification": true,
+    "reminderConfig": { "reminderTime": "30 minutos antes", "repeat": "Una sola vez" }
+  }
+]

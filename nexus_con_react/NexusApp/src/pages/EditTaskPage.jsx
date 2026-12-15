@@ -9,12 +9,14 @@ import ReminderPanel from '../components/ReminderPanel';
 import WheelColumn from '../components/WheelColumn';
 import NoEncontrada from './noPageFound';
 import { NO_EXISTE } from '../utils/tasksAPI';
+import { useTasksContext } from '../context/TasksContext';
 import { useTaskForm } from '../hooks/useTaskForm';
 
-export default function EditTaskPage({ task, error, onNavigate, onUpdateTask }) {
+export default function EditTaskPage({ task, error, onNavigate }) {
+  const { updateTask } = useTasksContext();
   const { fields, options, handleSubmit } = useTaskForm({
     initialTask: task,
-    onSubmitTask: onUpdateTask,
+    onSubmitTask: updateTask,
     onNavigate,
   });
 
@@ -33,19 +35,38 @@ export default function EditTaskPage({ task, error, onNavigate, onUpdateTask }) 
           </button>
         </div>
 
-        <TextInput variant="title" value={fields.title} onChange={fields.setTitle} placeholder="Título" />
-        <TextInput variant="default" value={fields.description} onChange={fields.setDescription} placeholder="Descripción" />
+        <TextInput
+          variant="title"
+          value={fields.title}
+          onChange={fields.setTitle}
+          placeholder="Título"
+        />
+        <TextInput
+          variant="default"
+          value={fields.description}
+          onChange={fields.setDescription}
+          placeholder="Descripción"
+        />
 
         <div className="badges-location-row">
           <StatusBadge status={fields.status} onChangeStatus={fields.cycleStatus} />
           <PriorityBadge priority={fields.priority} onChangePriority={fields.cyclePriority} />
           <div className="location-input-box">
-            <TextInput variant="pill" value={fields.location} onChange={fields.setLocation} placeholder="Ubicación" />
+            <TextInput
+              variant="pill"
+              value={fields.location}
+              onChange={fields.setLocation}
+              placeholder="Ubicación"
+            />
           </div>
         </div>
 
         <div className="reminder-section">
-          <ToggleSwitch checked={fields.hasNotification} onChange={fields.setHasNotification} label="Recordatorio" />
+          <ToggleSwitch
+            checked={fields.hasNotification}
+            onChange={fields.setHasNotification}
+            label="Recordatorio"
+          />
           {fields.hasNotification && (
             <ReminderPanel
               reminderTime={fields.reminderTime}

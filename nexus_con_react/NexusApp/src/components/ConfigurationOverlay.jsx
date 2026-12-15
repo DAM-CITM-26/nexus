@@ -1,5 +1,6 @@
 // src/components/ConfigurationOverlay.jsx
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Icon from './Icon';
 import { useTasksContext } from '../context/TasksContext';
 
@@ -11,6 +12,14 @@ export default function ConfOverlay({
 }) {
   const [exportMessage, setExportMessage] = useState('');
   const { exportTasksToJson } = useTasksContext();
+  const navigate = useNavigate();
+
+  // Cierra el menú y va a la página de configuración
+  const handleOpenSettings = () => {
+    onOpenSettings?.(); // por si el padre quiere hacer algo más
+    onClose?.();
+    navigate('/settings'); // debe coincidir con el path de la ruta en App.jsx
+  };
 
   const handleExportClick = (e) => {
     e.stopPropagation();
@@ -30,7 +39,7 @@ export default function ConfOverlay({
             <Icon name="close" size={20} />
           </button>
 
-          <button type="button" className="overlay-row-conf" onClick={onOpenSettings}>
+          <button type="button" className="overlay-row-conf" onClick={handleOpenSettings}>
             <Icon name="Settings" size={20} />
             <span>Configuración</span>
           </button>

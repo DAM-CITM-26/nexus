@@ -4,7 +4,8 @@
 //
 // Props:
 //   rows: [{ key, label, done, total, color?, fixedValue? }]
-//   mode: '%' | '#'  -> qué se ve a la derecha
+//   mode: '%' | 'tareas'  -> '%': barras por nº de tareas y % a la derecha
+//                            'tareas': barras al 100% y hechas/total a la derecha
 //   rowHeight: alto de cada fila en px
 //   showBarText: muestra "5/15" dentro de la barra
 //
@@ -22,12 +23,30 @@ export default function ProgressBarChart({
   rowHeight = 52,
   showBarText = false,
 }) {
-  const maxTotal = Math.max(1, ...rows.map((r) => r.total));
-  const step = niceStep(maxTotal);
-  const max = Math.ceil(maxTotal / step) * step;
-  const ticks = Array.from({ length: max / step + 1 }, (_, i) => i * step);
+  const isTasks = mode === 'tareas';
+
+  let max;
+  let ticks;
+  if (isTasks) {
+    // Vista "Tareas": cada barra ocupa el 100% (gris = total del día)
+    // y el eje de abajo es un porcentaje.
+    max = 100;
+    ticks = [0, 25, 50, 75, 100];
+  } else {
+    // Vista "%": el eje son números de tareas y el último es el máximo real
+    // (ej. 15 -> 0, 4, 8, 12, 15 · 20 -> 0, 5, 10, 15, 20 · 6 -> 0, 2, 4, 6)
+    const maxTotal = Math.max(1, ...rows.map((r) => r.total));
+    const step = niceStep(maxTotal);
+    max = maxTotal;
+    ticks = [];
+    for (let t = 0; t < max; t += step) ticks.push(t);
+    // Si el último múltiplo queda pegado al máximo, se quita para que no se amontonen
+    if (ticks.length > 1 && max - ticks[ticks.length - 1] < step * 0.5) ticks.pop();
+    ticks.push(max);
+  }
 
   const pct = (v) => `${(v / max) * 100}%`;
+  const tickLabel = (t) => (isTasks ? `${t}%` : t);
 
   return (
     <div
@@ -37,11 +56,7 @@ export default function ProgressBarChart({
       aria-label="Gráfico de progreso de tareas"
     >
       {/* Líneas discontinuas: columna central, todas las filas */}
-      <div
-        className="pbc-grid"
-        style={{ gridRow: `1 / span ${rows.length}` }}
-        aria-hidden="true"
-      >
+      <div className="pbc-grid" aria-hidden="true">
         {ticks.slice(1).map((t) => (
           <span key={t} className="pbc-gridline" style={{ left: pct(t) }} />
         ))}
@@ -61,14 +76,19 @@ export default function ProgressBarChart({
             <span className="pbc-day">{r.label}</span>
 
             <div className="pbc-track">
-              <div className="pbc-bar pbc-bar--total" style={{ width: pct(r.total) }}>
-                {showBarText && r.total > 0 && (
+              <div className="pbc-bar pbc-bar--total" style={{ width: isTasks ? (r.total > 0 ? '100%' : '0%') : pct(r.total) }}>
+                {showBarText && !isTasks && r.total > 0 && (
                   <span className="pbc-bar-text">{r.done}/{r.total}</span>
                 )}
               </div>
               <div
                 className="pbc-bar pbc-bar--done"
-                style={{ width: pct(r.done), ...(r.color && { background: r.color }) }}
+                style={{
+                  width: isTasks
+                    ? `${r.total > 0 ? (r.done / r.total) * 100 : 0}%`
+                    : pct(r.done),
+                  ...(r.color && { background: r.color }),
+                }}
               />
             </div>
 
@@ -80,7 +100,7 @@ export default function ProgressBarChart({
       {/* Eje X */}
       <div className="pbc-axis">
         {ticks.map((t) => (
-          <span key={t} className="pbc-tick" style={{ left: pct(t) }}>{t}</span>
+          <span key={t} className="pbc-tick" style={{ left: pct(t) }}>{tickLabel(t)}</span>
         ))}
       </div>
     </div>

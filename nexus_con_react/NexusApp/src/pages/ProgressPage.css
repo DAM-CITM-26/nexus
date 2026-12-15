@@ -95,10 +95,14 @@
   padding-top: 6px;
 }
 
-/* Líneas discontinuas: ocupan solo la columna central, todas las filas */
+/* Líneas discontinuas: capa absoluta sobre la columna central
+   (no es una celda del grid, así no desplaza las filas) */
 .pbc-grid {
-  grid-column: 2;
-  position: relative;
+  position: absolute;
+  top: 0;
+  bottom: 40px; /* altura del eje X */
+  left: calc(var(--label-w) + 8px); /* 8px = grosor del eje Y */
+  right: var(--value-w);
   pointer-events: none;
   z-index: 2;
 }

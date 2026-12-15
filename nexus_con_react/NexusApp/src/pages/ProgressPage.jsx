@@ -18,7 +18,7 @@ export default function ProgressPage({ tasks = [] }) {
 
   // Fecha de referencia: de ella salen el año, mes, semana o día mostrados
   const [cursor, setCursor] = useState(() => new Date());
-  // '%' o '#': lo que se ve a la derecha de las barras
+  // '%' o 'tareas': los dos modos de la fila "Vista"
   const [mode, setMode] = useState('%');
 
   const label = getPeriodLabel(view, cursor);
@@ -34,7 +34,7 @@ export default function ProgressPage({ tasks = [] }) {
 
   return (
     <div className="progress-page">
-      
+      <Header />
 
       {/* Pestañas: Anual | Mensual | Semanal | Diario */}
       <ProgressViewTabs currentView={view} onSelectView={setView} />
@@ -81,10 +81,10 @@ export default function ProgressPage({ tasks = [] }) {
           <button
             type="button"
             className="progress-view-toggle"
-            onClick={() => setMode((m) => (m === '%' ? '#' : '%'))}
+            onClick={() => setMode((m) => (m === '%' ? 'tareas' : '%'))}
             aria-label="Cambiar entre porcentaje y número de tareas"
           >
-            {mode}
+            {mode === '%' ? '%' : 'Tareas'}
           </button>
         </div>
 

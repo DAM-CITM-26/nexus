@@ -59,9 +59,56 @@ export function getPeriodLabel(view, date) {
   return `[${monday.getDate()}-${sunday.getDate()}], ${MONTHS[monday.getMonth()]}, ${monday.getFullYear()}`;
 }
 
+
+// ---------- lectura tolerante de los campos de una tarea ----------
+const norm = (v) =>
+  String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// Busca la fecha en los nombres de campo más habituales y la devuelve como 'YYYY-MM-DD'
+const DATE_FIELDS = ['date', 'fecha', 'dueDate', 'due_date', 'startDate', 'start_date', 'start', 'day', 'scheduledAt', 'datetime'];
+export function getTaskDate(t) {
+  for (const f of DATE_FIELDS) {
+    const v = t[f];
+    if (!v) continue;
+    if (v instanceof Date) return dateKey(v);
+    if (typeof v === 'number') return dateKey(new Date(v));
+    if (typeof v === 'string') {
+      const m = v.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (m) return m[1];
+      const parsed = new Date(v);
+      if (!isNaN(parsed)) return dateKey(parsed);
+    }
+  }
+
+  // Reserva: cualquier otro campo con pinta de fecha (salvo id y fechas de creación)
+  for (const [k, v] of Object.entries(t)) {
+    if (/creat|updat|modif|^id$/i.test(k)) continue;
+    if (v instanceof Date) return dateKey(v);
+    if (typeof v !== 'string') continue;
+    const iso = v.match(/^(\d{4}-\d{2}-\d{2})/);
+    if (iso) return iso[1];
+    const dmy = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); // 15/12/2026
+    if (dmy) return `${dmy[3]}-${pad(dmy[2])}-${pad(dmy[1])}`;
+  }
+  return '';
+}
+
+// Una tarea está hecha si completed es true o su status es "completada"/"done"...
+const DONE_STATUS = ['completada', 'completado', 'completed', 'done', 'hecha', 'hecho', 'finalizada', 'terminada'];
+const isDone = (t) => t.completed === true || DONE_STATUS.includes(norm(t.status));
+
+// Categoría normalizada (acepta "Importante", "importante", "No urgente"...)
+function categoryOf(t) {
+  const raw = norm(t.category ?? t.categoria ?? t.priority ?? t.prioridad ?? t.type ?? t.tipo);
+  if (raw.includes('descart')) return 'descartable';
+  if (raw.includes('no') && raw.includes('urg')) return 'no_urgente';
+  if (raw.includes('import')) return 'importante';
+  return '';
+}
+
 // ---------- conteo ----------
 const count = (list) => ({
-  done: list.filter((t) => t.completed).length,
+  done: list.filter(isDone).length,
   total: list.length,
 });
 
@@ -70,7 +117,7 @@ const byCategory = (list) =>
     key: c.id,
     label: c.label,
     color: c.color,
-    ...count(list.filter((t) => t.category === c.id)),
+    ...count(list.filter((t) => categoryOf(t) === c.id)),
   }));
 
 // ---------- una función por vista ----------
@@ -81,14 +128,14 @@ export function buildProgress(view, tasks, date) {
     const rows = MONTHS_SHORT.map((label, i) => ({
       key: label,
       label,
-      ...count(tasks.filter((t) => t.date?.startsWith(`${y}-${pad(i + 1)}`))),
+      ...count(tasks.filter((t) => getTaskDate(t).startsWith(`${y}-${pad(i + 1)}`))),
     }));
     return { rows, rowHeight: 30, showBarText: false };
   }
 
   if (view === 'mensual') {
     const prefix = `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
-    const list = tasks.filter((t) => t.date?.startsWith(prefix));
+    const list = tasks.filter((t) => getTaskDate(t).startsWith(prefix));
     const rows = [
       // Fila "Total": barra llena y a la derecha el número de tareas (no un %)
       { key: 'total', label: 'Total', done: list.length, total: list.length, fixedValue: list.length },
@@ -102,13 +149,13 @@ export function buildProgress(view, tasks, date) {
     const rows = DAYS_SHORT.map((label, i) => {
       const d = new Date(monday);
       d.setDate(monday.getDate() + i);
-      return { key: label, label, ...count(tasks.filter((t) => t.date === dateKey(d))) };
+      return { key: label, label, ...count(tasks.filter((t) => getTaskDate(t) === dateKey(d))) };
     });
     return { rows, rowHeight: 52, showBarText: true };
   }
 
   // diario
-  const list = tasks.filter((t) => t.date === dateKey(date));
+  const list = tasks.filter((t) => getTaskDate(t) === dateKey(date));
   return {
     rows: byCategory(list),
     rowHeight: 40,

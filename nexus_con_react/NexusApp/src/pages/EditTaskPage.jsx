@@ -7,7 +7,7 @@ import PriorityBadge from '../components/PriorityBadge';
 import ToggleSwitch from '../components/ToggleSwitch';
 import ReminderPanel from '../components/ReminderPanel';
 import WheelColumn from '../components/WheelColumn';
-import NoEncontrada from './noPageFound';
+import NoEncontrada from './NoPageFound';
 import { NO_EXISTE } from '../utils/tasksAPI';
 import { useTasksContext } from '../context/TasksContext';
 import { useTaskForm } from '../hooks/useTaskForm';

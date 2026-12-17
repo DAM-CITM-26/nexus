@@ -16,7 +16,7 @@ concurrency:
 
 defaults:
   run:
-    working-directory: ./nexus_con_react
+    working-directory: ./nexus_con_react/NexusApp
 
 jobs:
   deploy:
@@ -45,7 +45,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './nexus_con_react/dist'
+          path: './nexus_con_react/NexusApp/dist'
 
       - name: Deploy to GitHub Pages
         id: deployment

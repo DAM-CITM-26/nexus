@@ -58,6 +58,10 @@ function AppContent() {
     navigate(`/edit/${task.id}`);
   };
 
+function NewTaskRouteWrapper({ onNavigate }) {
+  const { addTask } = useTasksContext();
+  return <NewTaskPage onNavigate={onNavigate} onAddTask={addTask} />;
+}
   const now = new Date();
   const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
@@ -80,10 +84,10 @@ function AppContent() {
         />
 
         {/* Crear nueva tarea */}
-        <Route
-          path="/create"
-          element={<NewTaskPage onNavigate={handleNavigate} />}
-        />
+<Route
+  path="/create"
+  element={<NewTaskRouteWrapper onNavigate={handleNavigate} />}
+/>
 
         {/* Editar tarea existente */}
         <Route

@@ -1,7 +1,7 @@
 // SERVICE WORKER · guarda lo que se descarga de la app, para que se
 // pueda abrir sin conexión. Primero la red; si no hay, lo guardado.
 // Si cambiáis este fichero, subid la versión.
-const VERSION = 'ludoteca-react-v1'
+const VERSION = 'nexus-react-v1'
 
 self.addEventListener('install', () => self.skipWaiting())
 

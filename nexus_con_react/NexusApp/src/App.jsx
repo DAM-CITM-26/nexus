@@ -82,7 +82,7 @@ function AppContent() {
         {/* Crear nueva tarea */}
         <Route
           path="/create"
-          element={<NewTaskPage onNavigate={handleNavigate} onAddTask={addTask}/>}
+          element={<NewTaskPage onNavigate={handleNavigate} />}
         />
 
         {/* Editar tarea existente */}

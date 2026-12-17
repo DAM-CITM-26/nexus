@@ -1,3 +1,4 @@
+// src/pages/HomePage.jsx
 import { useState } from 'react';
 import Header from '../components/Header';
 import CalendarWidget from '../components/CalendarWidget';
@@ -5,18 +6,22 @@ import TaskCard from '../components/TaskCard';
 import TaskOverlay from '../components/TaskOverlay';
 import BottomNav from '../components/BottomNav';
 import { useTodayTasks } from '../hooks/useTasks';
+import { useTasksContext } from '../context/TasksContext';
 
 export default function HomePage({
-  tasks = [],
   festivos = [],
   cargandoFestivos = false,
   errorFestivos = null,
   onReintentarFestivos,
   onNavigate,
   onEditTask,
-  onCycleStatus,
-  onCyclePriority,
 }) {
+  const { tasks, cycleStatus, cyclePriority } = useTasksContext();
+
+  // Si TaskCard pasa la tarea entera o solo el id, funciona en ambos casos
+  const onCycleStatus = (t) => cycleStatus(t?.id ?? t);
+  const onCyclePriority = (t) => cyclePriority(t?.id ?? t);
+
   const [activeTaskId, setActiveTaskId] = useState(null);
   const activeTask = tasks.find((t) => t.id === activeTaskId) || null;
   const { formattedToday, todayTasks } = useTodayTasks(tasks);
